@@ -301,6 +301,7 @@
       font-size: 15px;
       font-weight: 900;
       text-decoration: none;
+      display: inline-block;
     }
 
     footer {
@@ -442,7 +443,7 @@
       savedIds: JSON.parse(localStorage.getItem("dcbd_saved") || "[]")
     };
 
-    function safeExternalUrl(url, fallback = "https://www.google.com") {
+    function fixLink(url, fallback = "https://www.google.com") {
       if (!url) return fallback;
       let clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
       if (!clean || clean === "#" || clean.toLowerCase().startsWith("javascript:")) {
@@ -452,7 +453,7 @@
       return "https://" + clean.replace(/^\/+/, "");
     }
 
-    function safeImageUrl(url) {
+    function fixImg(url) {
       if (!url) return "";
       let clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
       if (!clean || clean === "#") return "";
@@ -556,7 +557,7 @@
       document.getElementById("modalDesc").textContent = job.description || "";
 
       const noticeImg = document.getElementById("modalNoticeImg");
-      const cleanNoticeImg = safeImageUrl(job.noticeImage);
+      const cleanNoticeImg = fixImg(job.noticeImage);
       if (cleanNoticeImg) {
         noticeImg.src = cleanNoticeImg;
         noticeImg.style.display = "block";
@@ -564,22 +565,11 @@
         noticeImg.style.display = "none";
       }
 
-      const noticeTarget = safeExternalUrl(job.noticeUrl || job.noticeImage || job.applyUrl);
-      const applyTarget = safeExternalUrl(job.applyUrl || job.noticeUrl);
+      const noticeTarget = fixLink(job.noticeUrl || job.noticeImage || job.applyUrl);
+      const applyTarget = fixLink(job.applyUrl || job.noticeUrl);
 
-      const noticeLink = document.getElementById("modalNoticeLink");
-      noticeLink.href = noticeTarget;
-      noticeLink.onclick = function(e) {
-        e.preventDefault();
-        window.open(noticeTarget, "_blank", "noopener,noreferrer");
-      };
-
-      const applyBtn = document.getElementById("modalApplyBtn");
-      applyBtn.href = applyTarget;
-      applyBtn.onclick = function(e) {
-        e.preventDefault();
-        window.open(applyTarget, "_blank", "noopener,noreferrer");
-      };
+      document.getElementById("modalNoticeLink").setAttribute("href", noticeTarget);
+      document.getElementById("modalApplyBtn").setAttribute("href", applyTarget);
 
       document.getElementById("jobModal").classList.add("open");
     };
@@ -627,8 +617,8 @@
 
       jobListEl.innerHTML = list.map(job => {
         const isSaved = state.savedIds.includes(job.id);
-        const cardImg = safeImageUrl(job.image) || fallbackImg;
-        const cardApplyUrl = safeExternalUrl(job.applyUrl || job.noticeUrl);
+        const cardImg = fixImg(job.image) || fallbackImg;
+        const cardApplyUrl = fixLink(job.applyUrl || job.noticeUrl);
         return `
           <article class="job-card">
             <div class="job-top">
