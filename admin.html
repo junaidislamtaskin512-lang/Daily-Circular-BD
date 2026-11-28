@@ -59,6 +59,7 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: #1d4ed8; color: #ffffff; }
     .btn-edit { background: #0f766e; color: #ffffff; padding: 7px 12px; font-size: 12px; }
     .btn-danger { background: #dc2626; color: #ffffff; padding: 7px 12px; font-size: 12px; }
@@ -92,13 +93,13 @@
   <div class="container">
     <div id="loginBox" class="card">
       <h1>অ্যাডমিন লগইন — ডেইলি সার্কুলার বিডি</h1>
-      <p class="sub" style="margin:6px 0 14px;">অ্যাডমিন প্যানেলে ঢুকতে আপনার ইমেইল ও পাসওয়ার্ড দিন।</p>
+      <p class="sub" style="margin:6px 0 14px;">অ্যাডমিন প্যানেলে ঢুকতে আপনার ইমেইল ও পাসওয়ার্ড দিন।</p>
       <div class="field">
         <label>ইমেইল (Email)</label>
         <input type="email" id="emailInput" placeholder="admin@example.com" />
       </div>
       <div class="field">
-        <label>পাসওয়ার্ড (Password)</label>
+        <label>পাসওয়ার্ড (Password)</label>
         <input type="password" id="passwordInput" placeholder="********" />
       </div>
       <button id="loginBtn" class="btn btn-primary">লগইন করুন</button>
@@ -165,17 +166,17 @@
           <div class="field">
             <label>ছবি বা পিডিএফ ফাইল সিলেক্ট করুন (ফোন/ডিভাইস থেকে)</label>
             <input type="file" id="noticeFileInput" accept="image/*,application/pdf,.pdf" />
-            <div class="file-note" id="selectedFileNote">কোনো ফাইল সিলেক্ট করা হয়নি</div>
+            <div class="file-note" id="selectedFileNote">কোনো ফাইল সিলেক্ট করা হয়নি</div>
             <img id="imgPreview" class="preview-img" alt="Notice Preview" />
           </div>
           <div class="field">
-            <label>ছবি বা নোটিশের লিংক (ঐচ্ছিক)</label>
+            <label>ছবি বা নোটিশের লিংক (ঐচ্ছিক — বড় PDF হলে এখানে লিংক দিন)</label>
             <input type="text" id="noticeUrlInput" placeholder="https://..." />
           </div>
         </div>
 
         <div class="field">
-          <label>আবেদনের অফিশিয়াল লিংক (Apply Now URL)</label>
+          <label>আবেদনের অফিশিয়াল লিংক (Apply Now URL)</label>
           <input type="text" id="applyUrlInput" placeholder="https://..." />
         </div>
 
@@ -186,7 +187,7 @@
 
         <div class="checks">
           <label><input type="checkbox" id="pinned" /> 📌 সবার ওপরে পিন করে রাখুন</label>
-          <label><input type="checkbox" id="closingSoon" /> ⏳ শেষ সময় কাছাকাছি</label>
+          <label><input type="checkbox" id="closingSoon" /> ⏳ শেষ সময় কাছাকাছি</label>
         </div>
 
         <div class="btn-row">
@@ -222,10 +223,19 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const MAX_PDF_BYTES = 600 * 1024;      // PDF সর্বোচ্চ ৬০০ KB
+    const MAX_FILE_CHARS = 850000;         // সেভ হওয়া ফাইল-ডেটার সর্বোচ্চ সীমা (Firestore ১ MB সীমার ভেতরে থাকতে)
+
     let postsCache = [];
     let editingId = null;
     let fileDataValue = "";
     let existingFileValue = "";
+
+    function escapeHtml(val) {
+      return String(val ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
 
     function compressImage(file, maxW = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
@@ -266,23 +276,33 @@
 
       if (!file) {
         fileDataValue = "";
-        noteEl.textContent = "কোনো ফাইল সিলেক্ট করা হয়নি";
+        noteEl.textContent = "কোনো ফাইল সিলেক্ট করা হয়নি";
         return;
       }
 
-      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-        if (file.size > 750 * 1024) {
-          fileDataValue = "";
-          noteEl.textContent = "PDF ফাইলটি ৭৫০ KB-এর বেশি—ছোট সাইজের PDF দিন বা লিংক দিন।";
-          return;
+      try {
+        if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+          if (file.size > MAX_PDF_BYTES) {
+            fileDataValue = "";
+            e.target.value = "";
+            noteEl.textContent = "PDF ফাইলটি ৬০০ KB-এর বেশি। ছোট সাইজের PDF দিন, অথবা PDF Google Drive-এ রেখে ডানের ঘরে লিংক দিন।";
+            return;
+          }
+          fileDataValue = await readFileAsDataUrl(file);
+          noteEl.textContent = "PDF ফাইল সিলেক্ট হয়েছে: " + file.name;
+        } else {
+          fileDataValue = await compressImage(file);
+          if (fileDataValue.length > MAX_FILE_CHARS) {
+            fileDataValue = await compressImage(file, 700, 0.6);
+          }
+          noteEl.textContent = "ছবি সিলেক্ট হয়েছে: " + file.name;
+          prevImg.src = fileDataValue;
+          prevImg.style.display = "block";
         }
-        fileDataValue = await readFileAsDataUrl(file);
-        noteEl.textContent = "PDF ফাইল সিলেক্ট হয়েছে: " + file.name;
-      } else {
-        fileDataValue = await compressImage(file);
-        noteEl.textContent = "ছবি সিলেক্ট হয়েছে: " + file.name;
-        prevImg.src = fileDataValue;
-        prevImg.style.display = "block";
+      } catch (err) {
+        fileDataValue = "";
+        e.target.value = "";
+        noteEl.textContent = "ফাইলটি পড়া যায়নি, আবার চেষ্টা করুন।";
       }
     });
 
@@ -294,7 +314,7 @@
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        msgEl.textContent = "লগইন হয়নি: " + err.message;
+        msgEl.textContent = "লগইন হয়নি: " + err.message;
       }
     });
 
@@ -325,7 +345,7 @@
       document.getElementById("pinned").checked = false;
       document.getElementById("closingSoon").checked = false;
       document.getElementById("noticeFileInput").value = "";
-      document.getElementById("selectedFileNote").textContent = "কোনো ফাইল সিলেক্ট করা হয়নি";
+      document.getElementById("selectedFileNote").textContent = "কোনো ফাইল সিলেক্ট করা হয়নি";
       const prevImg = document.getElementById("imgPreview");
       prevImg.style.display = "none";
       prevImg.removeAttribute("src");
@@ -342,7 +362,10 @@
 
       editingId = id;
       fileDataValue = "";
-      existingFileValue = post.noticeImage || post.image || "";
+
+      // পুরনো সংরক্ষিত ফাইল (ছবি/PDF) থাকলে সেটা রাখা হবে; সাধারণ লিংক নিচের লিংক ঘরেই থাকবে
+      const storedNotice = post.noticeImage || post.image || "";
+      existingFileValue = String(storedNotice).startsWith("data:") ? storedNotice : "";
 
       document.getElementById("formHeading").textContent = "সার্কুলার এডিট করুন";
       document.getElementById("savePostBtn").textContent = "আপডেট সেভ করুন";
@@ -355,11 +378,19 @@
       document.getElementById("vacancies").value = post.vacancies || "";
       document.getElementById("education").value = post.education || "";
       document.getElementById("salary").value = post.salary || "";
-      document.getElementById("noticeUrlInput").value = post.noticeUrl || "";
+
+      let noticeLinkValue = post.noticeUrl || "";
+      if (String(noticeLinkValue).startsWith("data:")) noticeLinkValue = "";
+      if (!noticeLinkValue && storedNotice && !String(storedNotice).startsWith("data:")) {
+        noticeLinkValue = storedNotice;
+      }
+      document.getElementById("noticeUrlInput").value = noticeLinkValue;
+
       document.getElementById("applyUrlInput").value = post.applyUrl || "";
       document.getElementById("description").value = post.description || "";
       document.getElementById("pinned").checked = Boolean(post.pinned);
       document.getElementById("closingSoon").checked = Boolean(post.closingSoon);
+      document.getElementById("noticeFileInput").value = "";
 
       const prevImg = document.getElementById("imgPreview");
       const noteEl = document.getElementById("selectedFileNote");
@@ -369,10 +400,12 @@
         noteEl.textContent = "আগে থেকে সংরক্ষিত ছবি যুক্ত আছে";
       } else if (existingFileValue.startsWith("data:application/pdf")) {
         prevImg.style.display = "none";
+        prevImg.removeAttribute("src");
         noteEl.textContent = "আগে থেকে সংরক্ষিত PDF ফাইল যুক্ত আছে";
       } else {
         prevImg.style.display = "none";
-        noteEl.textContent = "কোনো ফাইল সিলেক্ট করা হয়নি";
+        prevImg.removeAttribute("src");
+        noteEl.textContent = "কোনো ফাইল সিলেক্ট করা হয়নি";
       }
 
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -380,6 +413,7 @@
 
     document.getElementById("savePostBtn").addEventListener("click", async () => {
       const statusEl = document.getElementById("statusMsg");
+      const saveBtn = document.getElementById("savePostBtn");
       statusEl.classList.remove("err");
       statusEl.textContent = "সেভ হচ্ছে...";
 
@@ -392,8 +426,16 @@
       }
 
       const typedNoticeUrl = document.getElementById("noticeUrlInput").value.trim();
-      const finalFileOrLink = fileDataValue || typedNoticeUrl || existingFileValue;
-      const finalNoticeLink = fileDataValue || typedNoticeUrl || existingFileValue;
+      const typedIsData = typedNoticeUrl.toLowerCase().startsWith("data:");
+
+      // অগ্রাধিকার: নতুন আপলোড > লিংক > আগের সংরক্ষিত ফাইল
+      const finalNotice = fileDataValue || (typedIsData ? "" : typedNoticeUrl) || existingFileValue;
+
+      if (finalNotice.length > MAX_FILE_CHARS) {
+        statusEl.classList.add("err");
+        statusEl.textContent = "ফাইলটি অনেক বড়। ছোট ফাইল দিন, অথবা ফাইলটি Google Drive-এ রেখে লিংক দিন।";
+        return;
+      }
 
       const payload = {
         title,
@@ -403,28 +445,32 @@
         vacancies: document.getElementById("vacancies").value.trim(),
         education: document.getElementById("education").value.trim(),
         salary: document.getElementById("salary").value.trim(),
-        image: finalFileOrLink,
-        noticeImage: finalFileOrLink,
-        noticeUrl: finalNoticeLink,
+        image: "",
+        noticeImage: finalNotice,
+        noticeUrl: typedIsData ? "" : typedNoticeUrl,
         applyUrl: document.getElementById("applyUrlInput").value.trim(),
         description: document.getElementById("description").value.trim(),
         pinned: document.getElementById("pinned").checked,
         closingSoon: document.getElementById("closingSoon").checked
       };
 
+      saveBtn.disabled = true;
       try {
         if (editingId) {
           await updateDoc(doc(db, "circulars", editingId), payload);
-          statusEl.textContent = "সার্কুলার সফলভাবে এডিট/আপডেট হয়েছে!";
+          resetForm();
+          statusEl.textContent = "সার্কুলার সফলভাবে এডিট/আপডেট হয়েছে!";
         } else {
           payload.postedAt = Date.now();
           await addDoc(collection(db, "circulars"), payload);
-          statusEl.textContent = "নতুন সার্কুলার সফলভাবে পাবলিশ হয়েছে!";
+          resetForm();
+          statusEl.textContent = "নতুন সার্কুলার সফলভাবে পাবলিশ হয়েছে!";
         }
-        resetForm();
       } catch (err) {
         statusEl.classList.add("err");
-        statusEl.textContent = "সমস্যা হয়েছে: " + err.message;
+        statusEl.textContent = "সমস্যা হয়েছে: " + err.message;
+      } finally {
+        saveBtn.disabled = false;
       }
     });
 
@@ -438,8 +484,8 @@
       listEl.innerHTML = postsCache.map(item => `
         <div class="post-row">
           <div>
-            <strong>${item.title || ""}</strong><br/>
-            <span class="sub">${item.org || ""} — শেষ তারিখ: ${item.deadline || "-"}</span>
+            <strong>${escapeHtml(item.title)}</strong><br/>
+            <span class="sub">${escapeHtml(item.org)} — শেষ তারিখ: ${escapeHtml(item.deadline || "-")}</span>
           </div>
           <div class="btn-row">
             <button class="btn btn-edit" onclick="startEditPost('${item.id}')">এডিট</button>
@@ -450,7 +496,12 @@
     });
 
     window.deletePost = async function(id) {
-      await deleteDoc(doc(db, "circulars", id));
+      if (!confirm("সার্কুলারটি ডিলিট করবেন?")) return;
+      try {
+        await deleteDoc(doc(db, "circulars", id));
+      } catch (err) {
+        alert("ডিলিট হয়নি: " + err.message);
+      }
     };
   </script>
 </body>
