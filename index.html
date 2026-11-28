@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ডেইলি সার্কুলার বিডি (Daily Circular BD) — প্রতিদিনের চাকরির খবর ও সার্কুলার</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --accent: #0f766e;
+      --danger: #b91c1c;
+      --border: #e2e8f0;
+      --notice-bg: #fef3c7;
+      --notice-text: #78350f;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .notice-bar {
+      background: var(--notice-bg);
+      color: var(--notice-text);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .notice-bar.hidden { display: none; }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+    .brand-name { font-size: 20px; font-weight: 900; letter-spacing: -0.3px; }
+    .brand-tag { font-size: 12px; color: var(--muted); display: block; font-weight: 600; }
+
+    .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+
+    .filter-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sub-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .stats-text { font-size: 13px; color: var(--muted); font-weight: 700; }
+
+    .ad-slot {
+      background: var(--card);
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin: 16px 0;
+      font-size: 13px;
+      color: var(--muted);
+      overflow: hidden;
+    }
+    .ad-slot.hidden { display: none; }
+
+    .section-heading h1 { font-size: 20px; font-weight: 900; margin-bottom: 14px; }
+
+    .job-list { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    .job-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .job-top { display: flex; gap: 14px; align-items: flex-start; }
+    .org-img {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .job-main { flex: 1; min-width: 0; }
+    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .badge-cat { background: #e0e7ff; color: #1e3a8a; }
+    .badge-time { background: #dcfce7; color: #166534; }
+    .badge-deadline { background: #fee2e2; color: var(--danger); }
+    .badge-pin { background: #fef08a; color: #854d0e; }
+
+    .job-title { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 4px; cursor: pointer; }
+    .job-title:hover { color: var(--primary); }
+    .job-summary { font-size: 14px; color: var(--muted); }
+
+    .job-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .job-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-outline { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline.saved { background: #fef9c3; border-color: #facc15; color: #854d0e; }
+    .btn-primary { background: var(--primary); color: #fff; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .close-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); width: 34px; height: 34px; border-radius: 8px; font-size: 18px; font-weight: 700; cursor: pointer; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .desc-box { font-size: 14px; white-space: pre-line; margin-bottom: 16px; }
+
+    .notice-box {
+      background: #f0fdf4;
+      color: #14532d;
+      border: 2px solid #16a34a;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .notice-box strong { display: block; font-size: 16px; font-weight: 900; margin-bottom: 8px; }
+    .notice-preview { max-width: 100%; max-height: 280px; border-radius: 8px; display: block; margin-bottom: 10px; border: 1px solid #bbf7d0; }
+
+    .apply-cta-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      color: #fff;
+      padding: 16px;
+      border-radius: 12px;
+    }
+    .apply-cta-box .apply-label { font-size: 16px; font-weight: 900; }
+    .btn-apply-bold {
+      background: #facc15;
+      color: #0f172a;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 900;
+      text-decoration: none;
+    }
+
+    footer {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="noticeBar" class="notice-bar">
+    📢 ডেইলি সার্কুলার বিডি (Daily Circular BD): প্রতিদিনের সরকারি, বেসরকারি, ব্যাংক ও এনজিও নিয়োগ বিজ্ঞপ্তি এখানে নিয়মিত প্রকাশিত হচ্ছে!
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <a href="#" class="brand" id="brandHome">
+        <div class="brand-logo">DCBD</div>
+        <div>
+          <span class="brand-name" id="siteTitleText">ডেইলি সার্কুলার বিডি</span>
+          <span class="brand-tag" id="siteTagText">Daily Circular BD — প্রতিদিনের চাকরির খবর</span>
+        </div>
+      </a>
+
+      <nav class="nav-pills" id="categoryNav">
+        <button class="nav-btn active" data-cat="All">সব চাকরি</button>
+        <button class="nav-btn" data-cat="Govt">সরকারি</button>
+        <button class="nav-btn" data-cat="Private">বেসরকারি</button>
+        <button class="nav-btn" data-cat="Bank">ব্যাংক</button>
+        <button class="nav-btn" data-cat="NGO">এনজিও</button>
+        <button class="nav-btn" data-cat="Defence">ডিফেন্স</button>
+        <button class="nav-btn" data-cat="Saved">সেভ করা (<span id="savedCount">0</span>)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filter-box">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="চাকরির নাম, প্রতিষ্ঠান বা যোগ্যতা লিখে খুঁজুন (যেমন: ব্যাংক, কম্পিউটার, HSC)..."
+      />
+      <div class="meta-row">
+        <div class="sub-filters">
+          <button class="chip active" data-time="all">লেটেস্ট আপডেট</button>
+          <button class="chip" data-time="today">আজকের পোস্ট</button>
+          <button class="chip" data-time="closing">শেষ সময় কাছাকাছি</button>
+        </div>
+        <div class="stats-text" id="statsText">লোড হচ্ছে...</div>
+      </div>
+    </section>
+
+    <div class="ad-slot hidden" id="adSlotTop"></div>
+
+    <div class="section-heading">
+      <h1>রিসেন্টলি আপডেটেড সার্কুলার — ডেইলি সার্কুলার বিডি</h1>
+    </div>
+
+    <section class="job-list" id="jobList">
+      <div class="empty-state">সার্কুলার লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</div>
+    </section>
+
+    <div class="ad-slot hidden" id="adSlotBottom"></div>
+  </main>
+
+  <div class="modal-backdrop" id="jobModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="badges" id="modalBadges"></div>
+          <h2 id="modalTitle" style="font-size: 20px; font-weight: 800;"></h2>
+        </div>
+        <button class="close-btn" id="closeModal">✕</button>
+      </div>
+
+      <div class="info-grid" id="modalInfoGrid"></div>
+      <div class="desc-box" id="modalDesc"></div>
+
+      <div class="notice-box">
+        <strong>📌 অফিশিয়াল নোটিশ (Official Notice)</strong>
+        <img id="modalNoticeImg" class="notice-preview" src="" alt="Official Notice" style="display:none;" />
+        <a id="modalNoticeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+          📄 অফিশিয়াল নোটিশ / PDF দেখুন
+        </a>
+      </div>
+
+      <div class="apply-cta-box">
+        <div class="apply-label">👉 আবেদন করতে নিচের বাটনে চাপ দিন:</div>
+        <a id="modalApplyBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-apply-bold">
+          CLICK TO APPLY / APPLY NOW
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <strong>ডেইলি সার্কুলার বিডি (Daily Circular BD)</strong> — চাকরিপ্রার্থীদের জন্য দ্রুত ও সহজ সার্কুলার আপডেট প্ল্যাটফর্ম।
+    <br />
+    দ্রষ্টব্য: মূল আবেদনের পূর্বে সংশ্লিষ্ট প্রতিষ্ঠানের অফিশিয়াল নোটিশ ভালোভাবে যাচাই করুন।
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getFirestore, collection, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBp0-TBxB3_fpPFpiSKBcj9WJ1dQveoSiA",
+      authDomain: "daily-circular-bd.firebaseapp.com",
+      projectId: "daily-circular-bd",
+      storageBucket: "daily-circular-bd.firebasestorage.app",
+      messagingSenderId: "74487788827",
+      appId: "1:74487788827:web:447c2bcac2e0ed4d534fbe",
+      measurementId: "G-R96V0Q77M8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let allJobs = [];
+    let state = {
+      category: "All",
+      timeFilter: "all",
+      search: "",
+      savedIds: JSON.parse(localStorage.getItem("dcbd_saved") || "[]")
+    };
+
+    // থিম ও সেটিংস লাইভ সিঙ্ক
+    onSnapshot(doc(db, "settings", "siteConfig"), (snap) => {
+      if (!snap.exists()) return;
+      const cfg = snap.data();
+
+      // Notice Bar
+      const noticeBar = document.getElementById("noticeBar");
+      if (cfg.noticeEnabled === false) {
+        noticeBar.classList.add("hidden");
+      } else {
+        noticeBar.classList.remove("hidden");
+        if (cfg.noticeText) noticeBar.textContent = cfg.noticeText;
+      }
+
+      // Theme & Colors
+      const root = document.documentElement;
+      if (cfg.themeMode === "dark") {
+        root.style.setProperty("--bg", "#0b1120");
+        root.style.setProperty("--card", "#111827");
+        root.style.setProperty("--text", "#f8fafc");
+        root.style.setProperty("--muted", "#94a3b8");
+        root.style.setProperty("--border", "#1f2937");
+      } else {
+        root.style.setProperty("--bg", cfg.bgColor || "#f4f6fb");
+        root.style.setProperty("--card", "#ffffff");
+        root.style.setProperty("--text", "#0f172a");
+        root.style.setProperty("--muted", "#475569");
+        root.style.setProperty("--border", "#e2e8f0");
+      }
+      if (cfg.primaryColor) root.style.setProperty("--primary", cfg.primaryColor);
+      if (cfg.noticeBgColor) root.style.setProperty("--notice-bg", cfg.noticeBgColor);
+      if (cfg.noticeTextColor) root.style.setProperty("--notice-text", cfg.noticeTextColor);
+
+      // Ad Slots
+      const topAd = document.getElementById("adSlotTop");
+      if (cfg.adTopEnabled && cfg.adTopCode) {
+        topAd.classList.remove("hidden");
+        topAd.innerHTML = cfg.adTopCode;
+      } else {
+        topAd.classList.add("hidden");
+      }
+
+      const bottomAd = document.getElementById("adSlotBottom");
+      if (cfg.adBottomEnabled && cfg.adBottomCode) {
+        bottomAd.classList.remove("hidden");
+        bottomAd.innerHTML = cfg.adBottomCode;
+      } else {
+        bottomAd.classList.add("hidden");
+      }
+    });
+
+    // সার্কুলার লিস্ট লাইভ সিঙ্ক
+    const jobsQuery = query(collection(db, "circulars"), orderBy("postedAt", "desc"));
+    onSnapshot(jobsQuery, (snapshot) => {
+      allJobs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderJobs();
+    }, () => {
+      document.getElementById("jobList").innerHTML = `<div class="empty-state">ডাটাবেস থেকে তথ্য আনতে সমস্যা হচ্ছে। Firestore Rules চেক করুন।</div>`;
+    });
+
+    function timeAgo(timestamp) {
+      if (!timestamp) return "Just now";
+      const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+      if (diffSec < 60) return "Just now";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} mins ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} hours ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      return `${diffDay} days ago`;
+    }
+
+    window.saveToggle = function(id) {
+      if (state.savedIds.includes(id)) {
+        state.savedIds = state.savedIds.filter(item => item !== id);
+      } else {
+        state.savedIds.push(id);
+      }
+      localStorage.setItem("dcbd_saved", JSON.stringify(state.savedIds));
+      renderJobs();
+    };
+
+    window.openModal = function(jobId) {
+      const job = allJobs.find(j => j.id === jobId);
+      if (!job) return;
+
+      document.getElementById("modalBadges").innerHTML = `
+        <span class="badge badge-cat">${job.category || "Job"}</span>
+        <span class="badge badge-time">🕒 ${timeAgo(job.postedAt)}</span>
+        <span class="badge badge-deadline">⏳ শেষ তারিখ: ${job.deadline || "উল্লেখ নেই"}</span>
+      `;
+      document.getElementById("modalTitle").textContent = job.title || "";
+      document.getElementById("modalInfoGrid").innerHTML = `
+        <div><strong>প্রতিষ্ঠান:</strong><br/>${job.org || "-"}</div>
+        <div><strong>পদসংখ্যা:</strong><br/>${job.vacancies || "-"}</div>
+        <div><strong>যোগ্যতা:</strong><br/>${job.education || "-"}</div>
+        <div><strong>বেতন/সুবিধা:</strong><br/>${job.salary || "-"}</div>
+      `;
+      document.getElementById("modalDesc").textContent = job.description || "";
+
+      const noticeImg = document.getElementById("modalNoticeImg");
+      if (job.noticeImage) {
+        noticeImg.src = job.noticeImage;
+        noticeImg.style.display = "block";
+      } else {
+        noticeImg.style.display = "none";
+      }
+
+      const noticeLink = document.getElementById("modalNoticeLink");
+      noticeLink.href = job.noticeUrl || job.noticeImage || "#";
+
+      document.getElementById("modalApplyBtn").href = job.applyUrl || "#";
+      document.getElementById("jobModal").classList.add("open");
+    };
+
+    function renderJobs() {
+      let list = [...allJobs].sort((a, b) => {
+        if (a.pinned && !b.pinned) return -1;
+        if (!a.pinned && b.pinned) return 1;
+        return (b.postedAt || 0) - (a.postedAt || 0);
+      });
+
+      if (state.category === "Saved") {
+        list = list.filter(j => state.savedIds.includes(j.id));
+      } else if (state.category !== "All") {
+        list = list.filter(j => j.category === state.category);
+      }
+
+      if (state.timeFilter === "today") {
+        const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+        list = list.filter(j => (j.postedAt || 0) >= dayAgo);
+      } else if (state.timeFilter === "closing") {
+        list = list.filter(j => j.closingSoon);
+      }
+
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        list = list.filter(j =>
+          (j.title || "").toLowerCase().includes(q) ||
+          (j.org || "").toLowerCase().includes(q) ||
+          (j.education || "").toLowerCase().includes(q) ||
+          (j.category || "").toLowerCase().includes(q)
+        );
+      }
+
+      document.getElementById("savedCount").textContent = state.savedIds.length;
+      document.getElementById("statsText").textContent = `দেখানো হচ্ছে: ${list.length}টি সার্কুলার`;
+
+      const jobListEl = document.getElementById("jobList");
+      if (!list.length) {
+        jobListEl.innerHTML = `<div class="empty-state">এখনো কোনো সার্কুলার পাওয়া যায়নি। Admin Panel থেকে নতুন সার্কুলার পোস্ট করুন!</div>`;
+        return;
+      }
+
+      jobListEl.innerHTML = list.map(job => {
+        const isSaved = state.savedIds.includes(job.id);
+        const fallbackImg = "https://via.placeholder.com/120x120/1d4ed8/ffffff?text=DCBD";
+        return `
+          <article class="job-card">
+            <div class="job-top">
+              <img class="org-img" src="${job.image || fallbackImg}" alt="${job.org || "Job"}" onerror="this.src='${fallbackImg}'" />
+              <div class="job-main">
+                <div class="badges">
+                  ${job.pinned ? `<span class="badge badge-pin">📌 পিন করা</span>` : ""}
+                  <span class="badge badge-cat">${job.category || "Job"}</span>
+                  <span class="badge badge-time">🕒 ${timeAgo(job.postedAt)}</span>
+                  <span class="badge badge-deadline">⏳ শেষ তারিখ: ${job.deadline || "-"}</span>
+                </div>
+                <div class="job-title" onclick="openModal('${job.id}')">${job.title}</div>
+                <div class="job-summary"><strong>${job.org || ""}</strong> — ${job.education || ""} | পদ: ${job.vacancies || "-"}</div>
+              </div>
+            </div>
+
+            <div class="job-bottom">
+              <div style="font-size:13px; color:var(--muted);">
+                বিস্তারিত, অফিশিয়াল নোটিশ ও আবেদন লিংক দেখতে বিস্তারিতে যান
+              </div>
+              <div class="job-actions">
+                <button class="btn btn-outline ${isSaved ? "saved" : ""}" onclick="saveToggle('${job.id}')">
+                  ${isSaved ? "★ সেভ করা আছে" : "☆ সেভ করুন"}
+                </button>
+                <button class="btn btn-outline" onclick="openModal('${job.id}')">
+                  বিস্তারিত ও নোটিশ
+                </button>
+                <a class="btn btn-primary" href="${job.applyUrl || "#"}" target="_blank" rel="noopener noreferrer">
+                  <strong>Apply Now</strong>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("brandHome").addEventListener("click", (e) => {
+      e.preventDefault();
+      state.category = "All";
+      state.timeFilter = "all";
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      document.querySelectorAll("#categoryNav .nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.cat === "All"));
+      document.querySelectorAll(".sub-filters .chip").forEach(chip => chip.classList.toggle("active", chip.dataset.time === "all"));
+      renderJobs();
+    });
+
+    document.querySelectorAll("#categoryNav .nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.category = btn.dataset.cat;
+        document.querySelectorAll("#categoryNav .nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderJobs();
+      });
+    });
+
+    document.querySelectorAll(".sub-filters .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        state.timeFilter = chip.dataset.time;
+        document.querySelectorAll(".sub-filters .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        renderJobs();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      renderJobs();
+    });
+
+    document.getElementById("closeModal").addEventListener("click", () => {
+      document.getElementById("jobModal").classList.remove("open");
+    });
+
+    document.getElementById("jobModal").addEventListener("click", e => {
+      if (e.target.id === "jobModal") document.getElementById("jobModal").classList.remove("open");
+    });
+
+    setInterval(renderJobs, 30000);
+  </script>
+</body>
+</html>
