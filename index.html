@@ -179,14 +179,29 @@
     }
 
     .job-top { display: flex; gap: 14px; align-items: flex-start; }
-    .org-img {
+
+    .org-badge {
       width: 60px;
       height: 60px;
       border-radius: 12px;
-      object-fit: cover;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 14px;
+      text-align: center;
+      padding: 4px;
       border: 1px solid var(--border);
-      background: #e2e8f0;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+    .org-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
     }
 
     .job-main { flex: 1; min-width: 0; }
@@ -279,7 +294,14 @@
       margin-bottom: 16px;
     }
     .notice-box strong { display: block; font-size: 16px; font-weight: 900; margin-bottom: 8px; }
-    .notice-preview { max-width: 100%; max-height: 280px; border-radius: 8px; display: block; margin-bottom: 10px; border: 1px solid #bbf7d0; }
+    .notice-preview {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 8px;
+      display: none;
+      margin-bottom: 10px;
+      border: 1px solid #bbf7d0;
+    }
 
     .apply-cta-box {
       display: flex;
@@ -397,7 +419,7 @@
 
       <div class="notice-box">
         <strong>📌 অফিশিয়াল নোটিশ (Official Notice)</strong>
-        <img id="modalNoticeImg" class="notice-preview" src="" alt="Official Notice" style="display:none;" />
+        <img id="modalNoticeImg" class="notice-preview" src="" alt="Official Notice" />
         <a id="modalNoticeLink" href="https://www.google.com" target="_self" class="btn btn-outline">
           📄 অফিশিয়াল নোটিশ / PDF দেখুন
         </a>
@@ -443,23 +465,62 @@
       savedIds: JSON.parse(localStorage.getItem("dcbd_saved") || "[]")
     };
 
+    function cleanText(val) {
+      if (!val) return "";
+      let s = String(val);
+      if (s.includes("data:image/svg+xml") || s.includes("<svg")) {
+        return "";
+      }
+      return s.trim();
+    }
+
     function fixLink(url, fallback = "https://www.google.com") {
       if (!url) return fallback;
       let clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
-      if (!clean || clean === "#" || clean.toLowerCase().startsWith("javascript:")) {
+      if (!clean || clean === "#" || clean.toLowerCase().startsWith("javascript:") || clean.toLowerCase().startsWith("data:")) {
         return fallback;
       }
       if (/^https?:\/\//i.test(clean)) return clean;
       return "https://" + clean.replace(/^\/+/, "");
     }
 
-    function fixImg(url) {
+    function fixStandardImg(url) {
       if (!url) return "";
       let clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
-      if (!clean || clean === "#") return "";
-      if (/^data:image\//i.test(clean) || /^https?:\/\//i.test(clean)) return clean;
+      if (!clean || clean === "#" || clean.startsWith("data:image/svg+xml")) {
+        return "";
+      }
+      if (/^https?:\/\//i.test(clean)) return clean;
       return "https://" + clean.replace(/^\/+/, "");
     }
+
+    function getShortCode(orgName) {
+      const text = cleanText(orgName);
+      if (!text) return "JOB";
+      const match = text.match(/\(([^)]+)\)/);
+      if (match && match[1]) return match[1].trim().slice(0, 6).toUpperCase();
+      return text.replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 5).toUpperCase() || "JOB";
+    }
+
+    function goSafeUrl(targetUrl) {
+      const safe = fixLink(targetUrl);
+      window.location.assign(safe);
+    }
+
+    document.getElementById("modalNoticeLink").addEventListener("click", function(e) {
+      e.preventDefault();
+      goSafeUrl(this.getAttribute("href"));
+    });
+
+    document.getElementById("modalApplyBtn").addEventListener("click", function(e) {
+      e.preventDefault();
+      goSafeUrl(this.getAttribute("href"));
+    });
+
+    window.goJobApply = function(e, url) {
+      e.preventDefault();
+      goSafeUrl(url);
+    };
 
     onSnapshot(doc(db, "settings", "siteConfig"), (snap) => {
       if (!snap.exists()) return;
@@ -470,7 +531,7 @@
         noticeBar.classList.add("hidden");
       } else {
         noticeBar.classList.remove("hidden");
-        if (cfg.noticeText) noticeBar.textContent = cfg.noticeText;
+        if (cfg.noticeText) noticeBar.textContent = cleanText(cfg.noticeText) || noticeBar.textContent;
       }
 
       const root = document.documentElement;
@@ -542,30 +603,42 @@
       const job = allJobs.find(j => j.id === jobId);
       if (!job) return;
 
+      const title = cleanText(job.title);
+      const org = cleanText(job.org) || "-";
+      const vacancies = cleanText(job.vacancies) || "-";
+      const education = cleanText(job.education) || "-";
+      const salary = cleanText(job.salary) || "-";
+      const deadline = cleanText(job.deadline) || "উল্লেখ নেই";
+      const description = cleanText(job.description);
+
       document.getElementById("modalBadges").innerHTML = `
-        <span class="badge badge-cat">${job.category || "Job"}</span>
+        <span class="badge badge-cat">${cleanText(job.category) || "Job"}</span>
         <span class="badge badge-time">🕒 ${timeAgo(job.postedAt)}</span>
-        <span class="badge badge-deadline">⏳ শেষ তারিখ: ${job.deadline || "উল্লেখ নেই"}</span>
+        <span class="badge badge-deadline">⏳ শেষ তারিখ: ${deadline}</span>
       `;
-      document.getElementById("modalTitle").textContent = job.title || "";
+      document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalInfoGrid").innerHTML = `
-        <div><strong>প্রতিষ্ঠান:</strong><br/>${job.org || "-"}</div>
-        <div><strong>পদসংখ্যা:</strong><br/>${job.vacancies || "-"}</div>
-        <div><strong>যোগ্যতা:</strong><br/>${job.education || "-"}</div>
-        <div><strong>বেতন/সুবিধা:</strong><br/>${job.salary || "-"}</div>
+        <div><strong>প্রতিষ্ঠান:</strong><br/>${org}</div>
+        <div><strong>পদসংখ্যা:</strong><br/>${vacancies}</div>
+        <div><strong>যোগ্যতা:</strong><br/>${education}</div>
+        <div><strong>বেতন/সুবিধা:</strong><br/>${salary}</div>
       `;
-      document.getElementById("modalDesc").textContent = job.description || "";
+      document.getElementById("modalDesc").textContent = description;
 
       const noticeImg = document.getElementById("modalNoticeImg");
-      const cleanNoticeImg = fixImg(job.noticeImage);
+      const cleanNoticeImg = fixStandardImg(job.noticeImage);
       if (cleanNoticeImg) {
-        noticeImg.src = cleanNoticeImg;
         noticeImg.style.display = "block";
+        noticeImg.onerror = function() {
+          this.style.display = "none";
+        };
+        noticeImg.src = cleanNoticeImg;
       } else {
+        noticeImg.removeAttribute("src");
         noticeImg.style.display = "none";
       }
 
-      const noticeTarget = fixLink(job.noticeUrl || job.noticeImage || job.applyUrl);
+      const noticeTarget = fixLink(job.noticeUrl || job.applyUrl);
       const applyTarget = fixLink(job.applyUrl || job.noticeUrl);
 
       document.getElementById("modalNoticeLink").setAttribute("href", noticeTarget);
@@ -597,10 +670,10 @@
       if (state.search.trim()) {
         const q = state.search.trim().toLowerCase();
         list = list.filter(j =>
-          (j.title || "").toLowerCase().includes(q) ||
-          (j.org || "").toLowerCase().includes(q) ||
-          (j.education || "").toLowerCase().includes(q) ||
-          (j.category || "").toLowerCase().includes(q)
+          cleanText(j.title).toLowerCase().includes(q) ||
+          cleanText(j.org).toLowerCase().includes(q) ||
+          cleanText(j.education).toLowerCase().includes(q) ||
+          cleanText(j.category).toLowerCase().includes(q)
         );
       }
 
@@ -613,25 +686,33 @@
         return;
       }
 
-      const fallbackImg = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="18" fill="#1d4ed8"/><text x="60" y="67" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="#ffffff" text-anchor="middle">DCBD</text></svg>`);
-
       jobListEl.innerHTML = list.map(job => {
         const isSaved = state.savedIds.includes(job.id);
-        const cardImg = fixImg(job.image) || fallbackImg;
+        const title = cleanText(job.title);
+        const org = cleanText(job.org);
+        const education = cleanText(job.education);
+        const vacancies = cleanText(job.vacancies) || "-";
+        const deadline = cleanText(job.deadline) || "-";
+        const shortCode = getShortCode(org);
+        const stdImg = fixStandardImg(job.image);
         const cardApplyUrl = fixLink(job.applyUrl || job.noticeUrl);
+
         return `
           <article class="job-card">
             <div class="job-top">
-              <img class="org-img" src="${cardImg}" alt="${job.org || "Job"}" onerror="this.src='${fallbackImg}'" />
+              <div class="org-badge">
+                ${stdImg ? `<img src="${stdImg}" alt="${org}" onerror="this.remove()" />` : ""}
+                <span>${shortCode}</span>
+              </div>
               <div class="job-main">
                 <div class="badges">
                   ${job.pinned ? `<span class="badge badge-pin">📌 পিন করা</span>` : ""}
-                  <span class="badge badge-cat">${job.category || "Job"}</span>
+                  <span class="badge badge-cat">${cleanText(job.category) || "Job"}</span>
                   <span class="badge badge-time">🕒 ${timeAgo(job.postedAt)}</span>
-                  <span class="badge badge-deadline">⏳ শেষ তারিখ: ${job.deadline || "-"}</span>
+                  <span class="badge badge-deadline">⏳ শেষ তারিখ: ${deadline}</span>
                 </div>
-                <div class="job-title" onclick="openModal('${job.id}')">${job.title}</div>
-                <div class="job-summary"><strong>${job.org || ""}</strong> — ${job.education || ""} | পদ: ${job.vacancies || "-"}</div>
+                <div class="job-title" onclick="openModal('${job.id}')">${title}</div>
+                <div class="job-summary"><strong>${org}</strong> — ${education} | পদ: ${vacancies}</div>
               </div>
             </div>
 
@@ -646,7 +727,7 @@
                 <button class="btn btn-outline" onclick="openModal('${job.id}')">
                   বিস্তারিত ও নোটিশ
                 </button>
-                <a class="btn btn-primary" href="${cardApplyUrl}" target="_self">
+                <a class="btn btn-primary" href="${cardApplyUrl}" onclick="goJobApply(event, '${cardApplyUrl}')">
                   <strong>Apply Now</strong>
                 </a>
               </div>
