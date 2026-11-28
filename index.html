@@ -195,7 +195,6 @@
       border: 1px solid var(--border);
       flex-shrink: 0;
       overflow: hidden;
-      position: relative;
     }
     .org-badge img {
       width: 100%;
@@ -203,8 +202,6 @@
       object-fit: cover;
       border-radius: 10px;
       display: block;
-      position: relative;
-      z-index: 2;
       background: #ffffff;
     }
 
@@ -301,8 +298,18 @@
 
     .notice-preview {
       width: 100%;
-      max-height: 520px;
+      max-height: 500px;
       object-fit: contain;
+      border-radius: 8px;
+      display: none;
+      margin-bottom: 12px;
+      border: 1px solid #bbf7d0;
+      background: #ffffff;
+    }
+
+    .pdf-frame {
+      width: 100%;
+      height: 480px;
       border-radius: 8px;
       display: none;
       margin-bottom: 12px;
@@ -425,10 +432,11 @@
       <div class="desc-box" id="modalDesc"></div>
 
       <div class="notice-box">
-        <strong>📌 অফিশিয়াল নোটিশ / ছবি</strong>
+        <strong>📌 অফিশিয়াল নোটিশ (Official Notice)</strong>
         <img id="modalNoticeImg" class="notice-preview" src="" alt="Official Notice" />
+        <iframe id="modalNoticePdf" class="pdf-frame" title="Official Notice PDF"></iframe>
         <a id="modalNoticeLink" href="https://www.google.com" target="_self" class="btn btn-outline">
-          📄 অফিশিয়াল নোটিশ / ছবি দেখুন
+          📄 অফিশিয়াল নোটিশ / PDF দেখুন
         </a>
       </div>
 
@@ -474,20 +482,18 @@
 
     function cleanText(val) {
       if (!val) return "";
-      let s = String(val);
-      if (s.includes("data:image/svg+xml") || s.includes("<svg")) {
-        return "";
-      }
+      const s = String(val);
+      if (s.includes("data:image/svg+xml") || s.includes("<svg")) return "";
       return s.trim();
     }
 
     function fixLink(url, fallback = "https://www.google.com") {
       if (!url) return fallback;
-      let clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
+      const clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
       if (!clean || clean === "#" || clean.toLowerCase().startsWith("javascript:")) {
         return fallback;
       }
-      if (/^(https?:\/\/|data:image\/)/i.test(clean)) {
+      if (/^(https?:\/\/|data:image\/|data:application\/pdf)/i.test(clean)) {
         return clean;
       }
       return "https://" + clean.replace(/^\/+/, "");
@@ -495,8 +501,8 @@
 
     function fixImg(url) {
       if (!url) return "";
-      let clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
-      if (!clean || clean === "#" || clean.startsWith("data:image/svg+xml")) {
+      const clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
+      if (!clean || clean === "#" || clean.startsWith("data:image/svg+xml") || clean.startsWith("data:application/pdf")) {
         return "";
       }
       if (/^(https?:\/\/|data:image\/)/i.test(clean)) {
@@ -617,16 +623,28 @@
       document.getElementById("modalDesc").textContent = description;
 
       const noticeImg = document.getElementById("modalNoticeImg");
-      const cleanNoticeImg = fixImg(job.noticeImage || job.image);
-      if (cleanNoticeImg) {
-        noticeImg.style.display = "block";
-        noticeImg.onerror = function() {
-          this.style.display = "none";
-        };
-        noticeImg.src = cleanNoticeImg;
+      const noticePdf = document.getElementById("modalNoticePdf");
+      noticeImg.style.display = "none";
+      noticePdf.style.display = "none";
+      noticeImg.removeAttribute("src");
+      noticePdf.removeAttribute("src");
+
+      const rawNoticeSource = job.noticeImage || job.noticeUrl || job.applyUrl;
+      const fixedNoticeSource = fixLink(rawNoticeSource);
+      const isPdf = fixedNoticeSource.toLowerCase().includes(".pdf") || fixedNoticeSource.toLowerCase().startsWith("data:application/pdf");
+
+      if (isPdf && fixedNoticeSource !== "https://www.google.com") {
+        noticePdf.src = fixedNoticeSource;
+        noticePdf.style.display = "block";
       } else {
-        noticeImg.removeAttribute("src");
-        noticeImg.style.display = "none";
+        const cleanNoticeImg = fixImg(job.noticeImage || job.image);
+        if (cleanNoticeImg) {
+          noticeImg.onerror = function() {
+            this.style.display = "none";
+          };
+          noticeImg.src = cleanNoticeImg;
+          noticeImg.style.display = "block";
+        }
       }
 
       const noticeTarget = fixLink(job.noticeUrl || job.noticeImage || job.applyUrl);
