@@ -181,20 +181,21 @@
     .job-top { display: flex; gap: 14px; align-items: flex-start; }
 
     .org-badge {
-      width: 60px;
-      height: 60px;
+      width: 64px;
+      height: 64px;
       border-radius: 12px;
       background: var(--primary);
       color: #ffffff;
       display: grid;
       place-items: center;
       font-weight: 900;
-      font-size: 14px;
+      font-size: 13px;
       text-align: center;
-      padding: 4px;
+      padding: 2px;
       border: 1px solid var(--border);
       flex-shrink: 0;
       overflow: hidden;
+      position: relative;
     }
     .org-badge img {
       width: 100%;
@@ -202,6 +203,9 @@
       object-fit: cover;
       border-radius: 10px;
       display: block;
+      position: relative;
+      z-index: 2;
+      background: #ffffff;
     }
 
     .job-main { flex: 1; min-width: 0; }
@@ -260,8 +264,8 @@
       background: var(--card);
       color: var(--text);
       width: 100%;
-      max-width: 720px;
-      max-height: 90vh;
+      max-width: 780px;
+      max-height: 92vh;
       overflow-y: auto;
       border-radius: 16px;
       padding: 22px;
@@ -293,14 +297,17 @@
       padding: 14px;
       margin-bottom: 16px;
     }
-    .notice-box strong { display: block; font-size: 16px; font-weight: 900; margin-bottom: 8px; }
+    .notice-box strong { display: block; font-size: 16px; font-weight: 900; margin-bottom: 10px; }
+
     .notice-preview {
-      max-width: 100%;
-      max-height: 280px;
+      width: 100%;
+      max-height: 520px;
+      object-fit: contain;
       border-radius: 8px;
       display: none;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       border: 1px solid #bbf7d0;
+      background: #ffffff;
     }
 
     .apply-cta-box {
@@ -418,10 +425,10 @@
       <div class="desc-box" id="modalDesc"></div>
 
       <div class="notice-box">
-        <strong>📌 অফিশিয়াল নোটিশ (Official Notice)</strong>
+        <strong>📌 অফিশিয়াল নোটিশ / ছবি</strong>
         <img id="modalNoticeImg" class="notice-preview" src="" alt="Official Notice" />
         <a id="modalNoticeLink" href="https://www.google.com" target="_self" class="btn btn-outline">
-          📄 অফিশিয়াল নোটিশ / PDF দেখুন
+          📄 অফিশিয়াল নোটিশ / ছবি দেখুন
         </a>
       </div>
 
@@ -477,20 +484,24 @@
     function fixLink(url, fallback = "https://www.google.com") {
       if (!url) return fallback;
       let clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
-      if (!clean || clean === "#" || clean.toLowerCase().startsWith("javascript:") || clean.toLowerCase().startsWith("data:")) {
+      if (!clean || clean === "#" || clean.toLowerCase().startsWith("javascript:")) {
         return fallback;
       }
-      if (/^https?:\/\//i.test(clean)) return clean;
+      if (/^(https?:\/\/|data:image\/)/i.test(clean)) {
+        return clean;
+      }
       return "https://" + clean.replace(/^\/+/, "");
     }
 
-    function fixStandardImg(url) {
+    function fixImg(url) {
       if (!url) return "";
       let clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
       if (!clean || clean === "#" || clean.startsWith("data:image/svg+xml")) {
         return "";
       }
-      if (/^https?:\/\//i.test(clean)) return clean;
+      if (/^(https?:\/\/|data:image\/)/i.test(clean)) {
+        return clean;
+      }
       return "https://" + clean.replace(/^\/+/, "");
     }
 
@@ -501,26 +512,6 @@
       if (match && match[1]) return match[1].trim().slice(0, 6).toUpperCase();
       return text.replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 5).toUpperCase() || "JOB";
     }
-
-    function goSafeUrl(targetUrl) {
-      const safe = fixLink(targetUrl);
-      window.location.assign(safe);
-    }
-
-    document.getElementById("modalNoticeLink").addEventListener("click", function(e) {
-      e.preventDefault();
-      goSafeUrl(this.getAttribute("href"));
-    });
-
-    document.getElementById("modalApplyBtn").addEventListener("click", function(e) {
-      e.preventDefault();
-      goSafeUrl(this.getAttribute("href"));
-    });
-
-    window.goJobApply = function(e, url) {
-      e.preventDefault();
-      goSafeUrl(url);
-    };
 
     onSnapshot(doc(db, "settings", "siteConfig"), (snap) => {
       if (!snap.exists()) return;
@@ -626,7 +617,7 @@
       document.getElementById("modalDesc").textContent = description;
 
       const noticeImg = document.getElementById("modalNoticeImg");
-      const cleanNoticeImg = fixStandardImg(job.noticeImage);
+      const cleanNoticeImg = fixImg(job.noticeImage || job.image);
       if (cleanNoticeImg) {
         noticeImg.style.display = "block";
         noticeImg.onerror = function() {
@@ -638,7 +629,7 @@
         noticeImg.style.display = "none";
       }
 
-      const noticeTarget = fixLink(job.noticeUrl || job.applyUrl);
+      const noticeTarget = fixLink(job.noticeUrl || job.noticeImage || job.applyUrl);
       const applyTarget = fixLink(job.applyUrl || job.noticeUrl);
 
       document.getElementById("modalNoticeLink").setAttribute("href", noticeTarget);
@@ -694,14 +685,14 @@
         const vacancies = cleanText(job.vacancies) || "-";
         const deadline = cleanText(job.deadline) || "-";
         const shortCode = getShortCode(org);
-        const stdImg = fixStandardImg(job.image);
+        const cardImg = fixImg(job.image || job.noticeImage);
         const cardApplyUrl = fixLink(job.applyUrl || job.noticeUrl);
 
         return `
           <article class="job-card">
             <div class="job-top">
               <div class="org-badge">
-                ${stdImg ? `<img src="${stdImg}" alt="${org}" onerror="this.remove()" />` : ""}
+                ${cardImg ? `<img src="${cardImg}" alt="${org}" onerror="this.remove()" />` : ""}
                 <span>${shortCode}</span>
               </div>
               <div class="job-main">
@@ -727,7 +718,7 @@
                 <button class="btn btn-outline" onclick="openModal('${job.id}')">
                   বিস্তারিত ও নোটিশ
                 </button>
-                <a class="btn btn-primary" href="${cardApplyUrl}" onclick="goJobApply(event, '${cardApplyUrl}')">
+                <a class="btn btn-primary" href="${cardApplyUrl}" target="_self">
                   <strong>Apply Now</strong>
                 </a>
               </div>
