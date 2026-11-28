@@ -8,23 +8,31 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
-      background: #f1f5f9;
+      background: #f4f6fb;
       color: #0f172a;
-      padding: 20px 14px 50px;
+      padding: 18px 14px 50px;
+      line-height: 1.55;
     }
-    .wrap { max-width: 820px; margin: 0 auto; }
+    .container { max-width: 860px; margin: 0 auto; }
     .card {
-      background: #fff;
+      background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
       padding: 20px;
       margin-bottom: 18px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     }
-    h1 { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
-    h2 { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
-    .muted { font-size: 13px; color: #475569; margin-bottom: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 22px; font-weight: 900; }
+    h2 { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+    .sub { font-size: 13px; color: #475569; }
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
     input, select, textarea {
@@ -34,158 +42,163 @@
       border-radius: 9px;
       font-size: 14px;
       font-family: inherit;
-      background: #fff;
+      background: #ffffff;
       color: #0f172a;
     }
-    textarea { min-height: 120px; resize: vertical; }
-    .preview-box {
+    textarea { min-height: 130px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 16px; margin: 10px 0 14px; }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+    .checks input { width: auto; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary { background: #1d4ed8; color: #ffffff; }
+    .btn-edit { background: #0f766e; color: #ffffff; padding: 7px 12px; font-size: 12px; }
+    .btn-danger { background: #dc2626; color: #ffffff; padding: 7px 12px; font-size: 12px; }
+    .btn-cancel { background: #64748b; color: #ffffff; }
+    .btn-dark { background: #1e293b; color: #ffffff; }
+    .msg { margin-top: 10px; font-size: 14px; font-weight: 700; color: #15803d; }
+    .err { color: #dc2626; }
+    .preview-img {
       margin-top: 8px;
-      max-height: 240px;
+      max-height: 220px;
       max-width: 100%;
       border-radius: 8px;
       display: none;
       border: 1px solid #cbd5e1;
     }
-    .checks { display: flex; flex-wrap: wrap; gap: 16px; margin: 10px 0 16px; }
-    .checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
-    .checks input { width: auto; }
-    .btn {
-      border: none;
-      border-radius: 9px;
-      padding: 11px 18px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-primary { background: #1d4ed8; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; padding: 6px 12px; font-size: 12px; }
-    .btn-logout { background: #334155; color: #fff; padding: 8px 14px; font-size: 13px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .status-msg { margin-top: 10px; font-size: 14px; font-weight: 700; color: #15803d; }
-    .job-item {
+    .file-note { font-size: 12px; color: #475569; margin-top: 4px; }
+    .post-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 12px 0;
       border-bottom: 1px solid #e2e8f0;
     }
-    .job-item:last-child { border-bottom: none; }
+    .post-row:last-child { border-bottom: none; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="loginCard" class="card">
-      <h1>অ্যাডমিন লগইন</h1>
-      <p class="muted">ডেইলি সার্কুলার বিডি অ্যাডমিন প্যানেলে প্রবেশ করতে ইমেইল ও পাসওয়ার্ড দিন।</p>
+  <div class="container">
+    <div id="loginBox" class="card">
+      <h1>অ্যাডমিন লগইন — ডেইলি সার্কুলার বিডি</h1>
+      <p class="sub" style="margin:6px 0 14px;">অ্যাডমিন প্যানেলে ঢুকতে আপনার ইমেইল ও পাসওয়ার্ড দিন।</p>
       <div class="field">
-        <label>Admin Email</label>
-        <input type="email" id="loginEmail" placeholder="admin@example.com" />
+        <label>ইমেইল (Email)</label>
+        <input type="email" id="emailInput" placeholder="admin@example.com" />
       </div>
       <div class="field">
-        <label>Password</label>
-        <input type="password" id="loginPassword" placeholder="********" />
+        <label>পাসওয়ার্ড (Password)</label>
+        <input type="password" id="passwordInput" placeholder="********" />
       </div>
       <button id="loginBtn" class="btn btn-primary">লগইন করুন</button>
-      <div id="loginError" class="status-msg" style="color:#dc2626;"></div>
+      <div id="loginMsg" class="msg err"></div>
     </div>
 
-    <div id="panelArea" class="hidden">
-      <div class="top-bar">
+    <div id="adminPanel" class="hidden">
+      <div class="top-header">
         <div>
-          <h1>অ্যাডমিন প্যানেল</h1>
-          <div class="muted" id="adminUserEmail" style="margin:0;"></div>
+          <h1>ডেইলি সার্কুলার বিডি — অ্যাডমিন প্যানেল</h1>
+          <div class="sub" id="userInfo"></div>
         </div>
-        <button id="logoutBtn" class="btn btn-logout">লগআউট</button>
+        <button id="logoutBtn" class="btn btn-dark">লগআউট</button>
       </div>
 
       <div class="card">
-        <h2>নতুন সার্কুলার পোস্ট করুন</h2>
+        <h2 id="formHeading">নতুন সার্কুলার পোস্ট করুন</h2>
+
         <div class="field">
-          <label>Job Title *</label>
-          <input type="text" id="jobTitle" placeholder="যেমন: বাংলাদেশ পানি উন্নয়ন বোর্ড নিয়োগ বিজ্ঞপ্তি ২০২৬" />
+          <label>সার্কুলারের শিরোনাম (Job Title)</label>
+          <input type="text" id="title" placeholder="যেমন: বাংলাদেশ পানি উন্নয়ন বোর্ড নিয়োগ বিজ্ঞপ্তি ২০২৬" />
         </div>
 
         <div class="grid-2">
           <div class="field">
-            <label>Organization *</label>
-            <input type="text" id="jobOrg" placeholder="যেমন: বাংলাদেশ পানি উন্নয়ন বোর্ড (BWDB)" />
+            <label>প্রতিষ্ঠানের নাম (Organization)</label>
+            <input type="text" id="org" placeholder="যেমন: বাংলাদেশ পানি উন্নয়ন বোর্ড (BWDB)" />
           </div>
           <div class="field">
-            <label>Category</label>
-            <select id="jobCategory">
-              <option value="Govt">Govt</option>
-              <option value="Private">Private</option>
-              <option value="Bank">Bank</option>
-              <option value="NGO">NGO</option>
-              <option value="Defence">Defence</option>
+            <label>ক্যাটাগরি (Category)</label>
+            <select id="category">
+              <option value="Govt">Govt (সরকারি)</option>
+              <option value="Private">Private (বেসরকারি)</option>
+              <option value="Bank">Bank (ব্যাংক)</option>
+              <option value="NGO">NGO (এনজিও)</option>
+              <option value="Defence">Defence (ডিফেন্স)</option>
             </select>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="field">
-            <label>Last Date</label>
-            <input type="text" id="jobDeadline" placeholder="যেমন: 04 Jan 2027" />
+            <label>আবেদনের শেষ তারিখ (Last Date)</label>
+            <input type="text" id="deadline" placeholder="যেমন: 04 Jan 2027" />
           </div>
           <div class="field">
-            <label>Vacancies</label>
-            <input type="text" id="jobVacancies" placeholder="যেমন: ৮৭৯ জন" />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label>Education</label>
-            <input type="text" id="jobEducation" placeholder="যেমন: এসএসসি / এইচএসসি / স্নাতক পাস" />
-          </div>
-          <div class="field">
-            <label>Salary</label>
-            <input type="text" id="jobSalary" placeholder="যেমন: ৮,২৫০ – ৫৩,০৬০ টাকা" />
+            <label>পদসংখ্যা (Vacancies)</label>
+            <input type="text" id="vacancies" placeholder="যেমন: ৮৭৯ জন" />
           </div>
         </div>
 
         <div class="grid-2">
           <div class="field">
-            <label>ছবি আপলোড করুন (সরাসরি এখান থেকে ছাড়ুন)</label>
-            <input type="file" id="jobImageFile" accept="image/*" />
-            <img id="jobImagePreview" class="preview-box" alt="Uploaded Preview" />
+            <label>শিক্ষাগত যোগ্যতা (Education)</label>
+            <input type="text" id="education" placeholder="যেমন: এসএসসি / এইচএসসি / স্নাতক পাস" />
           </div>
           <div class="field">
-            <label>অথবা ছবির লিংক (ঐচ্ছিক)</label>
-            <input type="text" id="jobImageUrl" placeholder="https://..." />
+            <label>বেতন ও সুবিধা (Salary)</label>
+            <input type="text" id="salary" placeholder="যেমন: ৮,২৫০ – ৫৩,০৬০ টাকা" />
           </div>
         </div>
 
         <div class="grid-2">
           <div class="field">
-            <label>Official Notice URL (অফিশিয়াল নোটিশ পেজ/লিংক)</label>
-            <input type="text" id="jobNoticeUrl" placeholder="https://bwdb.gov.bd" />
+            <label>ছবি বা পিডিএফ ফাইল সিলেক্ট করুন (ফোন/ডিভাইস থেকে)</label>
+            <input type="file" id="noticeFileInput" accept="image/*,application/pdf,.pdf" />
+            <div class="file-note" id="selectedFileNote">কোনো ফাইল সিলেক্ট করা হয়নি</div>
+            <img id="imgPreview" class="preview-img" alt="Notice Preview" />
           </div>
           <div class="field">
-            <label>Apply Now URL (আবেদনের মূল ওয়েবসাইট লিংক)</label>
-            <input type="text" id="jobApplyUrl" placeholder="https://jobs.bwdb.gov.bd" />
+            <label>ছবি বা নোটিশের লিংক (ঐচ্ছিক)</label>
+            <input type="text" id="noticeUrlInput" placeholder="https://..." />
           </div>
         </div>
 
         <div class="field">
-          <label>Full Description</label>
-          <textarea id="jobDescription" placeholder="সার্কুলারের বিস্তারিত তথ্য লিখুন..."></textarea>
+          <label>আবেদনের অফিশিয়াল লিংক (Apply Now URL)</label>
+          <input type="text" id="applyUrlInput" placeholder="https://..." />
+        </div>
+
+        <div class="field">
+          <label>বিস্তারিত বিবরণ (Full Description)</label>
+          <textarea id="description" placeholder="সার্কুলারের বিস্তারিত তথ্য লিখুন..."></textarea>
         </div>
 
         <div class="checks">
-          <label><input type="checkbox" id="jobPinned" /> 📌 সবার ওপরে পিন করে রাখুন</label>
-          <label><input type="checkbox" id="jobClosingSoon" /> ⏳ শেষ সময় কাছাকাছি</label>
+          <label><input type="checkbox" id="pinned" /> 📌 সবার ওপরে পিন করে রাখুন</label>
+          <label><input type="checkbox" id="closingSoon" /> ⏳ শেষ সময় কাছাকাছি</label>
         </div>
 
-        <button id="publishBtn" class="btn btn-primary">পোস্ট পাবলিশ করুন</button>
-        <div id="publishStatus" class="status-msg"></div>
+        <div class="btn-row">
+          <button id="savePostBtn" class="btn btn-primary">পাবলিশ করুন</button>
+          <button id="cancelEditBtn" class="btn btn-cancel hidden" type="button">এডিট বাতিল</button>
+        </div>
+        <div id="statusMsg" class="msg"></div>
       </div>
 
       <div class="card">
-        <h2>প্রকাশিত সার্কুলারসমূহ</h2>
-        <div id="adminJobList">লোড হচ্ছে...</div>
+        <h2>প্রকাশিত সার্কুলারসমূহ (এডিট বা ডিলিট করুন)</h2>
+        <div id="postsList">লোড হচ্ছে...</div>
       </div>
     </div>
   </div>
@@ -193,7 +206,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBp0-TBxB3_fpPFpiSKBcj9WJ1dQveoSiA",
@@ -209,55 +222,79 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let uploadedImageData = "";
+    let postsCache = [];
+    let editingId = null;
+    let fileDataValue = "";
+    let existingFileValue = "";
 
-    function compressImageToDataUrl(file, maxWidth = 900, quality = 0.72) {
+    function compressImage(file, maxW = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
+            const scale = Math.min(1, maxW / img.width);
             const canvas = document.createElement("canvas");
             canvas.width = Math.max(1, Math.round(img.width * scale));
             canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
           img.onerror = reject;
-          img.src = ev.target.result;
+          img.src = e.target.result;
         };
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
-    document.getElementById("jobImageFile").addEventListener("change", async (e) => {
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("noticeFileInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
+      const noteEl = document.getElementById("selectedFileNote");
+      const prevImg = document.getElementById("imgPreview");
+      prevImg.style.display = "none";
+      prevImg.removeAttribute("src");
+
       if (!file) {
-        uploadedImageData = "";
+        fileDataValue = "";
+        noteEl.textContent = "কোনো ফাইল সিলেক্ট করা হয়নি";
         return;
       }
-      try {
-        uploadedImageData = await compressImageToDataUrl(file);
-        const prev = document.getElementById("jobImagePreview");
-        prev.src = uploadedImageData;
-        prev.style.display = "block";
-      } catch {
-        uploadedImageData = "";
+
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        if (file.size > 750 * 1024) {
+          fileDataValue = "";
+          noteEl.textContent = "PDF ফাইলটি ৭৫০ KB-এর বেশি—ছোট সাইজের PDF দিন বা লিংক দিন।";
+          return;
+        }
+        fileDataValue = await readFileAsDataUrl(file);
+        noteEl.textContent = "PDF ফাইল সিলেক্ট হয়েছে: " + file.name;
+      } else {
+        fileDataValue = await compressImage(file);
+        noteEl.textContent = "ছবি সিলেক্ট হয়েছে: " + file.name;
+        prevImg.src = fileDataValue;
+        prevImg.style.display = "block";
       }
     });
 
     document.getElementById("loginBtn").addEventListener("click", async () => {
-      const email = document.getElementById("loginEmail").value.trim();
-      const pass = document.getElementById("loginPassword").value;
-      const errEl = document.getElementById("loginError");
-      errEl.textContent = "";
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      const msgEl = document.getElementById("loginMsg");
+      msgEl.textContent = "";
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        errEl.textContent = "লগইন ব্যর্থ হয়েছে: " + err.message;
+        msgEl.textContent = "লগইন হয়নি: " + err.message;
       }
     });
 
@@ -265,91 +302,154 @@
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        document.getElementById("loginCard").classList.add("hidden");
-        document.getElementById("panelArea").classList.remove("hidden");
-        document.getElementById("adminUserEmail").textContent = "লগইন আছে: " + user.email;
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        document.getElementById("userInfo").textContent = "লগইন আছেন: " + user.email;
       } else {
-        document.getElementById("loginCard").classList.remove("hidden");
-        document.getElementById("panelArea").classList.add("hidden");
+        document.getElementById("loginBox").classList.remove("hidden");
+        document.getElementById("adminPanel").classList.add("hidden");
       }
     });
 
-    document.getElementById("publishBtn").addEventListener("click", async () => {
-      const statusEl = document.getElementById("publishStatus");
-      statusEl.style.color = "#15803d";
-      statusEl.textContent = "পাবলিশ হচ্ছে...";
+    function resetForm() {
+      editingId = null;
+      fileDataValue = "";
+      existingFileValue = "";
+      document.getElementById("formHeading").textContent = "নতুন সার্কুলার পোস্ট করুন";
+      document.getElementById("savePostBtn").textContent = "পাবলিশ করুন";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+      ["title", "org", "deadline", "vacancies", "education", "salary", "noticeUrlInput", "applyUrlInput", "description"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("category").value = "Govt";
+      document.getElementById("pinned").checked = false;
+      document.getElementById("closingSoon").checked = false;
+      document.getElementById("noticeFileInput").value = "";
+      document.getElementById("selectedFileNote").textContent = "কোনো ফাইল সিলেক্ট করা হয়নি";
+      const prevImg = document.getElementById("imgPreview");
+      prevImg.style.display = "none";
+      prevImg.removeAttribute("src");
+    }
 
-      const title = document.getElementById("jobTitle").value.trim();
-      const org = document.getElementById("jobOrg").value.trim();
+    document.getElementById("cancelEditBtn").addEventListener("click", () => {
+      resetForm();
+      document.getElementById("statusMsg").textContent = "";
+    });
+
+    window.startEditPost = function(id) {
+      const post = postsCache.find(p => p.id === id);
+      if (!post) return;
+
+      editingId = id;
+      fileDataValue = "";
+      existingFileValue = post.noticeImage || post.image || "";
+
+      document.getElementById("formHeading").textContent = "সার্কুলার এডিট করুন";
+      document.getElementById("savePostBtn").textContent = "আপডেট সেভ করুন";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+
+      document.getElementById("title").value = post.title || "";
+      document.getElementById("org").value = post.org || "";
+      document.getElementById("category").value = post.category || "Govt";
+      document.getElementById("deadline").value = post.deadline || "";
+      document.getElementById("vacancies").value = post.vacancies || "";
+      document.getElementById("education").value = post.education || "";
+      document.getElementById("salary").value = post.salary || "";
+      document.getElementById("noticeUrlInput").value = post.noticeUrl || "";
+      document.getElementById("applyUrlInput").value = post.applyUrl || "";
+      document.getElementById("description").value = post.description || "";
+      document.getElementById("pinned").checked = Boolean(post.pinned);
+      document.getElementById("closingSoon").checked = Boolean(post.closingSoon);
+
+      const prevImg = document.getElementById("imgPreview");
+      const noteEl = document.getElementById("selectedFileNote");
+      if (existingFileValue.startsWith("data:image/")) {
+        prevImg.src = existingFileValue;
+        prevImg.style.display = "block";
+        noteEl.textContent = "আগে থেকে সংরক্ষিত ছবি যুক্ত আছে";
+      } else if (existingFileValue.startsWith("data:application/pdf")) {
+        prevImg.style.display = "none";
+        noteEl.textContent = "আগে থেকে সংরক্ষিত PDF ফাইল যুক্ত আছে";
+      } else {
+        prevImg.style.display = "none";
+        noteEl.textContent = "কোনো ফাইল সিলেক্ট করা হয়নি";
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.getElementById("savePostBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("statusMsg");
+      statusEl.classList.remove("err");
+      statusEl.textContent = "সেভ হচ্ছে...";
+
+      const title = document.getElementById("title").value.trim();
+      const org = document.getElementById("org").value.trim();
       if (!title || !org) {
-        statusEl.style.color = "#dc2626";
-        statusEl.textContent = "Job Title এবং Organization অবশ্যই দিন।";
+        statusEl.classList.add("err");
+        statusEl.textContent = "শিরোনাম ও প্রতিষ্ঠানের নাম অবশ্যই লিখুন।";
         return;
       }
 
-      const finalImg = uploadedImageData || document.getElementById("jobImageUrl").value.trim();
-      const noticeUrl = document.getElementById("jobNoticeUrl").value.trim();
-      const applyUrl = document.getElementById("jobApplyUrl").value.trim();
+      const typedNoticeUrl = document.getElementById("noticeUrlInput").value.trim();
+      const finalFileOrLink = fileDataValue || typedNoticeUrl || existingFileValue;
+      const finalNoticeLink = fileDataValue || typedNoticeUrl || existingFileValue;
+
+      const payload = {
+        title,
+        org,
+        category: document.getElementById("category").value,
+        deadline: document.getElementById("deadline").value.trim(),
+        vacancies: document.getElementById("vacancies").value.trim(),
+        education: document.getElementById("education").value.trim(),
+        salary: document.getElementById("salary").value.trim(),
+        image: finalFileOrLink,
+        noticeImage: finalFileOrLink,
+        noticeUrl: finalNoticeLink,
+        applyUrl: document.getElementById("applyUrlInput").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        pinned: document.getElementById("pinned").checked,
+        closingSoon: document.getElementById("closingSoon").checked
+      };
 
       try {
-        await addDoc(collection(db, "circulars"), {
-          title,
-          org,
-          category: document.getElementById("jobCategory").value,
-          deadline: document.getElementById("jobDeadline").value.trim(),
-          vacancies: document.getElementById("jobVacancies").value.trim(),
-          education: document.getElementById("jobEducation").value.trim(),
-          salary: document.getElementById("jobSalary").value.trim(),
-          image: finalImg,
-          noticeImage: finalImg,
-          noticeUrl,
-          applyUrl,
-          description: document.getElementById("jobDescription").value.trim(),
-          pinned: document.getElementById("jobPinned").checked,
-          closingSoon: document.getElementById("jobClosingSoon").checked,
-          postedAt: Date.now()
-        });
-
-        statusEl.style.color = "#15803d";
-        statusEl.textContent = "সফলভাবে পাবলিশ হয়েছে! মূল সাইটে ছবি ও লিংক আপডেট হয়ে গেছে।";
-
-        ["jobTitle", "jobOrg", "jobDeadline", "jobVacancies", "jobEducation", "jobSalary", "jobImageUrl", "jobNoticeUrl", "jobApplyUrl", "jobDescription"].forEach(id => {
-          document.getElementById(id).value = "";
-        });
-        document.getElementById("jobImageFile").value = "";
-        document.getElementById("jobPinned").checked = false;
-        document.getElementById("jobClosingSoon").checked = false;
-        uploadedImageData = "";
-        const prev = document.getElementById("jobImagePreview");
-        prev.style.display = "none";
-        prev.removeAttribute("src");
+        if (editingId) {
+          await updateDoc(doc(db, "circulars", editingId), payload);
+          statusEl.textContent = "সার্কুলার সফলভাবে এডিট/আপডেট হয়েছে!";
+        } else {
+          payload.postedAt = Date.now();
+          await addDoc(collection(db, "circulars"), payload);
+          statusEl.textContent = "নতুন সার্কুলার সফলভাবে পাবলিশ হয়েছে!";
+        }
+        resetForm();
       } catch (err) {
-        statusEl.style.color = "#dc2626";
-        statusEl.textContent = "পাবলিশ করতে সমস্যা হয়েছে: " + err.message;
+        statusEl.classList.add("err");
+        statusEl.textContent = "সমস্যা হয়েছে: " + err.message;
       }
     });
 
     onSnapshot(query(collection(db, "circulars"), orderBy("postedAt", "desc")), (snap) => {
-      const box = document.getElementById("adminJobList");
-      if (!snap.docs.length) {
-        box.textContent = "কোনো পোস্ট নেই।";
+      postsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const listEl = document.getElementById("postsList");
+      if (!postsCache.length) {
+        listEl.textContent = "কোনো সার্কুলার নেই।";
         return;
       }
-      box.innerHTML = snap.docs.map(d => {
-        const item = d.data();
-        return `
-          <div class="job-item">
-            <div>
-              <strong>${item.title || ""}</strong><br/>
-              <span style="font-size:12px;color:#475569;">${item.org || ""}</span>
-            </div>
-            <button class="btn btn-danger" onclick="deleteJob('${d.id}')">ডিলিট</button>
+      listEl.innerHTML = postsCache.map(item => `
+        <div class="post-row">
+          <div>
+            <strong>${item.title || ""}</strong><br/>
+            <span class="sub">${item.org || ""} — শেষ তারিখ: ${item.deadline || "-"}</span>
           </div>
-        `;
-      }).join("");
+          <div class="btn-row">
+            <button class="btn btn-edit" onclick="startEditPost('${item.id}')">এডিট</button>
+            <button class="btn btn-danger" onclick="deletePost('${item.id}')">ডিলিট</button>
+          </div>
+        </div>
+      `).join("");
     });
 
-    window.deleteJob = async function(id) {
+    window.deletePost = async function(id) {
       await deleteDoc(doc(db, "circulars", id));
     };
   </script>
