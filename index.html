@@ -309,7 +309,7 @@
 
     .pdf-frame {
       width: 100%;
-      height: 480px;
+      height: 440px;
       border-radius: 8px;
       display: none;
       margin-bottom: 12px;
@@ -435,14 +435,14 @@
         <strong>📌 অফিশিয়াল নোটিশ (Official Notice)</strong>
         <img id="modalNoticeImg" class="notice-preview" src="" alt="Official Notice" />
         <iframe id="modalNoticePdf" class="pdf-frame" title="Official Notice PDF"></iframe>
-        <a id="modalNoticeLink" href="https://www.google.com" target="_self" class="btn btn-outline">
+        <a id="modalNoticeLink" href="https://www.google.com" target="_self" rel="noopener noreferrer" class="btn btn-outline">
           📄 অফিশিয়াল নোটিশ / PDF দেখুন
         </a>
       </div>
 
       <div class="apply-cta-box">
         <div class="apply-label">👉 আবেদন করতে নিচের বাটনে চাপ দিন:</div>
-        <a id="modalApplyBtn" href="https://www.google.com" target="_self" class="btn-apply-bold">
+        <a id="modalApplyBtn" href="https://www.google.com" target="_self" rel="noopener noreferrer" class="btn-apply-bold">
           CLICK TO APPLY / APPLY NOW
         </a>
       </div>
@@ -487,13 +487,16 @@
       return s.trim();
     }
 
-    function fixLink(url, fallback = "https://www.google.com") {
+    function fixExternalUrl(url, fallback = "https://www.google.com") {
       if (!url) return fallback;
       const clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
       if (!clean || clean === "#" || clean.toLowerCase().startsWith("javascript:")) {
         return fallback;
       }
-      if (/^(https?:\/\/|data:image\/|data:application\/pdf)/i.test(clean)) {
+      if (/^https?:\/\//i.test(clean)) {
+        return clean;
+      }
+      if (/^data:image\//i.test(clean)) {
         return clean;
       }
       return "https://" + clean.replace(/^\/+/, "");
@@ -629,12 +632,15 @@
       noticeImg.removeAttribute("src");
       noticePdf.removeAttribute("src");
 
-      const rawNoticeSource = job.noticeImage || job.noticeUrl || job.applyUrl;
-      const fixedNoticeSource = fixLink(rawNoticeSource);
-      const isPdf = fixedNoticeSource.toLowerCase().includes(".pdf") || fixedNoticeSource.toLowerCase().startsWith("data:application/pdf");
+      const rawNotice = String(job.noticeImage || job.noticeUrl || job.applyUrl || "").trim();
+      const isPdfData = rawNotice.toLowerCase().startsWith("data:application/pdf");
+      const isPdfUrl = rawNotice.toLowerCase().includes(".pdf");
 
-      if (isPdf && fixedNoticeSource !== "https://www.google.com") {
-        noticePdf.src = fixedNoticeSource;
+      if (isPdfData) {
+        noticePdf.src = rawNotice;
+        noticePdf.style.display = "block";
+      } else if (isPdfUrl) {
+        noticePdf.src = fixExternalUrl(rawNotice);
         noticePdf.style.display = "block";
       } else {
         const cleanNoticeImg = fixImg(job.noticeImage || job.image);
@@ -647,11 +653,16 @@
         }
       }
 
-      const noticeTarget = fixLink(job.noticeUrl || job.noticeImage || job.applyUrl);
-      const applyTarget = fixLink(job.applyUrl || job.noticeUrl);
+      const noticeHref = isPdfData
+        ? "#jobModal"
+        : fixExternalUrl(job.noticeUrl || job.noticeImage || job.applyUrl);
+      const applyHref = fixExternalUrl(job.applyUrl || job.noticeUrl);
 
-      document.getElementById("modalNoticeLink").setAttribute("href", noticeTarget);
-      document.getElementById("modalApplyBtn").setAttribute("href", applyTarget);
+      const noticeLinkEl = document.getElementById("modalNoticeLink");
+      const applyBtnEl = document.getElementById("modalApplyBtn");
+
+      noticeLinkEl.href = noticeHref;
+      applyBtnEl.href = applyHref;
 
       document.getElementById("jobModal").classList.add("open");
     };
@@ -704,7 +715,7 @@
         const deadline = cleanText(job.deadline) || "-";
         const shortCode = getShortCode(org);
         const cardImg = fixImg(job.image || job.noticeImage);
-        const cardApplyUrl = fixLink(job.applyUrl || job.noticeUrl);
+        const cardApplyHref = fixExternalUrl(job.applyUrl || job.noticeUrl);
 
         return `
           <article class="job-card">
@@ -736,7 +747,7 @@
                 <button class="btn btn-outline" onclick="openModal('${job.id}')">
                   বিস্তারিত ও নোটিশ
                 </button>
-                <a class="btn btn-primary" href="${cardApplyUrl}" target="_self">
+                <a class="btn btn-primary" href="${cardApplyHref}" target="_self" rel="noopener noreferrer">
                   <strong>Apply Now</strong>
                 </a>
               </div>
