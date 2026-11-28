@@ -104,7 +104,6 @@
     </div>
   </div>
 
-  <!-- Login View -->
   <div id="loginView" class="wrap login-box">
     <div class="card">
       <h2>অ্যাডমিন লগইন</h2>
@@ -121,10 +120,8 @@
     </div>
   </div>
 
-  <!-- Dashboard View -->
   <div id="dashboardView" class="wrap hidden">
 
-    <!-- 1. Add / Edit Circular -->
     <div class="card">
       <h2 id="formHeading">➕ নতুন চাকরির সার্কুলার পোস্ট করুন</h2>
       <input type="hidden" id="editJobId" />
@@ -175,24 +172,24 @@
         </div>
         <div class="field">
           <label>প্রতিষ্ঠানের লোগো/ছবি লিংক (Image URL)</label>
-          <input type="url" id="jobImage" placeholder="https://..." />
+          <input type="text" id="jobImage" placeholder="https://... অথবা SVG লিংক" />
         </div>
       </div>
 
       <div class="grid-2">
         <div class="field">
           <label>অফিশিয়াল নোটিশ ছবির লিংক (Notice Image URL)</label>
-          <input type="url" id="jobNoticeImage" placeholder="https://... (সার্কুলারের ছবি লিংক)" />
+          <input type="text" id="jobNoticeImage" placeholder="https://... (সার্কুলারের ছবি লিংক)" />
         </div>
         <div class="field">
           <label>অফিশিয়াল নোটিশ / PDF লিংক (Official Notice URL)</label>
-          <input type="url" id="jobNoticeUrl" placeholder="https://..." />
+          <input type="text" id="jobNoticeUrl" placeholder="https://..." />
         </div>
       </div>
 
       <div class="field">
         <label>আবেদন করার মূল লিংক (Apply Now URL) *</label>
-        <input type="url" id="jobApplyUrl" placeholder="https://... (যেখানে ক্লিক করলে Apply পেজে যাবে)" />
+        <input type="text" id="jobApplyUrl" placeholder="https://... (যেখানে ক্লিক করলে Apply পেজে যাবে)" />
       </div>
 
       <div class="field">
@@ -212,7 +209,6 @@
       <div id="jobStatus" class="status-msg"></div>
     </div>
 
-    <!-- 2. Theme, Notice & Ad Control -->
     <div class="card">
       <h2>🎨 থিম, কালার, জরুরি নোটিশ ও অ্যাড কন্ট্রোল</h2>
 
@@ -278,7 +274,6 @@
       <div id="settingsStatus" class="status-msg"></div>
     </div>
 
-    <!-- 3. Manage Published Circulars -->
     <div class="card">
       <h2>📋 প্রকাশিত সার্কুলার তালিকা (এডিট / ডিলিট)</h2>
       <div id="adminJobList">লোড হচ্ছে...</div>
@@ -306,6 +301,14 @@
     const db = getFirestore(app);
 
     let cachedJobs = [];
+
+    function normalizeUrl(val, fallback = "") {
+      if (!val) return fallback;
+      let clean = String(val).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
+      if (!clean || clean === "#") return fallback;
+      if (/^data:image\//i.test(clean) || /^https?:\/\//i.test(clean)) return clean;
+      return "https://" + clean.replace(/^\/+/, "");
+    }
 
     window.applyPreset = function(mode, primary, bg) {
       document.getElementById("themeMode").value = mode;
@@ -397,13 +400,17 @@
       const title = document.getElementById("jobTitle").value.trim();
       const org = document.getElementById("jobOrg").value.trim();
       const deadline = document.getElementById("jobDeadline").value.trim();
-      const applyUrl = document.getElementById("jobApplyUrl").value.trim();
       const statusEl = document.getElementById("jobStatus");
 
       if (!title || !org || !deadline) {
         statusEl.textContent = "⚠️ অনুগ্রহ করে চাকরির শিরোনাম, প্রতিষ্ঠান এবং শেষ তারিখ পূরণ করো।";
         return;
       }
+
+      const rawNoticeUrl = normalizeUrl(document.getElementById("jobNoticeUrl").value);
+      const rawApplyUrl = normalizeUrl(document.getElementById("jobApplyUrl").value);
+      const finalApplyUrl = rawApplyUrl || rawNoticeUrl || "https://www.google.com";
+      const finalNoticeUrl = rawNoticeUrl || finalApplyUrl;
 
       const payload = {
         title,
@@ -413,10 +420,10 @@
         vacancies: document.getElementById("jobVacancies").value.trim(),
         education: document.getElementById("jobEducation").value.trim(),
         salary: document.getElementById("jobSalary").value.trim(),
-        image: document.getElementById("jobImage").value.trim(),
-        noticeImage: document.getElementById("jobNoticeImage").value.trim(),
-        noticeUrl: document.getElementById("jobNoticeUrl").value.trim(),
-        applyUrl: applyUrl || "#",
+        image: normalizeUrl(document.getElementById("jobImage").value),
+        noticeImage: normalizeUrl(document.getElementById("jobNoticeImage").value),
+        noticeUrl: finalNoticeUrl,
+        applyUrl: finalApplyUrl,
         description: document.getElementById("jobDescription").value.trim(),
         pinned: document.getElementById("jobPinned").checked,
         closingSoon: document.getElementById("jobClosingSoon").checked
