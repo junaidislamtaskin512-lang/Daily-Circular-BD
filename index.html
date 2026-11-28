@@ -294,22 +294,13 @@
       padding: 14px;
       margin-bottom: 16px;
     }
+    .notice-box.hidden { display: none; }
     .notice-box strong { display: block; font-size: 16px; font-weight: 900; margin-bottom: 10px; }
 
     .notice-preview {
       width: 100%;
       max-height: 500px;
       object-fit: contain;
-      border-radius: 8px;
-      display: none;
-      margin-bottom: 12px;
-      border: 1px solid #bbf7d0;
-      background: #ffffff;
-    }
-
-    .pdf-frame {
-      width: 100%;
-      height: 440px;
       border-radius: 8px;
       display: none;
       margin-bottom: 12px;
@@ -328,6 +319,7 @@
       padding: 16px;
       border-radius: 12px;
     }
+    .apply-cta-box.hidden { display: none; }
     .apply-cta-box .apply-label { font-size: 16px; font-weight: 900; }
     .btn-apply-bold {
       background: #facc15;
@@ -362,7 +354,7 @@
 <body>
 
   <div id="noticeBar" class="notice-bar">
-    📢 ডেইলি সার্কুলার বিডি (Daily Circular BD): প্রতিদিনের সরকারি, বেসরকারি, ব্যাংক ও এনজিও নিয়োগ বিজ্ঞপ্তি এখানে নিয়মিত প্রকাশিত হচ্ছে!
+    📢 ডেইলি সার্কুলার বিডি (Daily Circular BD): প্রতিদিনের সরকারি, বেসরকারি, ব্যাংক ও এনজিও নিয়োগ বিজ্ঞপ্তি এখানে নিয়মিত প্রকাশিত হচ্ছে!
   </div>
 
   <header>
@@ -399,7 +391,7 @@
         <div class="sub-filters">
           <button class="chip active" data-time="all">লেটেস্ট আপডেট</button>
           <button class="chip" data-time="today">আজকের পোস্ট</button>
-          <button class="chip" data-time="closing">শেষ সময় কাছাকাছি</button>
+          <button class="chip" data-time="closing">শেষ সময় কাছাকাছি</button>
         </div>
         <div class="stats-text" id="statsText">লোড হচ্ছে...</div>
       </div>
@@ -431,18 +423,17 @@
       <div class="info-grid" id="modalInfoGrid"></div>
       <div class="desc-box" id="modalDesc"></div>
 
-      <div class="notice-box">
-        <strong>📌 অফিশিয়াল নোটিশ (Official Notice)</strong>
+      <div class="notice-box" id="noticeBox">
+        <strong>📌 অফিশিয়াল নোটিশ (Official Notice)</strong>
         <img id="modalNoticeImg" class="notice-preview" src="" alt="Official Notice" />
-        <iframe id="modalNoticePdf" class="pdf-frame" title="Official Notice PDF"></iframe>
-        <a id="modalNoticeLink" href="https://www.google.com" target="_self" rel="noopener noreferrer" class="btn btn-outline">
-          📄 অফিশিয়াল নোটিশ / PDF দেখুন
+        <a id="modalNoticeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+          📄 অফিশিয়াল নোটিশ / PDF দেখুন
         </a>
       </div>
 
-      <div class="apply-cta-box">
+      <div class="apply-cta-box" id="applyBox">
         <div class="apply-label">👉 আবেদন করতে নিচের বাটনে চাপ দিন:</div>
-        <a id="modalApplyBtn" href="https://www.google.com" target="_self" rel="noopener noreferrer" class="btn-apply-bold">
+        <a id="modalApplyBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-apply-bold">
           CLICK TO APPLY / APPLY NOW
         </a>
       </div>
@@ -452,7 +443,7 @@
   <footer>
     <strong>ডেইলি সার্কুলার বিডি (Daily Circular BD)</strong> — চাকরিপ্রার্থীদের জন্য দ্রুত ও সহজ সার্কুলার আপডেট প্ল্যাটফর্ম।
     <br />
-    দ্রষ্টব্য: মূল আবেদনের পূর্বে সংশ্লিষ্ট প্রতিষ্ঠানের অফিশিয়াল নোটিশ ভালোভাবে যাচাই করুন।
+    দ্রষ্টব্য: মূল আবেদনের পূর্বে সংশ্লিষ্ট প্রতিষ্ঠানের অফিশিয়াল নোটিশ ভালোভাবে যাচাই করুন।
   </footer>
 
   <script type="module">
@@ -480,6 +471,8 @@
       savedIds: JSON.parse(localStorage.getItem("dcbd_saved") || "[]")
     };
 
+    /* ---------- Helper functions ---------- */
+
     function cleanText(val) {
       if (!val) return "";
       const s = String(val);
@@ -487,31 +480,45 @@
       return s.trim();
     }
 
-    function fixExternalUrl(url, fallback = "https://www.google.com") {
-      if (!url) return fallback;
-      const clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
-      if (!clean || clean === "#" || clean.toLowerCase().startsWith("javascript:")) {
-        return fallback;
-      }
-      if (/^https?:\/\//i.test(clean)) {
-        return clean;
-      }
-      if (/^data:image\//i.test(clean)) {
-        return clean;
-      }
-      return "https://" + clean.replace(/^\/+/, "");
+    function stripWrap(url) {
+      return String(url || "").trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
+    }
+
+    // শুধু আসল ওয়েবসাইট লিংক (http/https) গ্রহণ করবে। data:, javascript:, blob: বাদ।
+    function normalizeWebUrl(url) {
+      const clean = stripWrap(url);
+      if (!clean || clean === "#") return "";
+      const lower = clean.toLowerCase();
+      if (lower.startsWith("data:") || lower.startsWith("javascript:") || lower.startsWith("blob:") || lower.startsWith("about:")) return "";
+      if (/^https?:\/\//i.test(clean)) return clean;
+      if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(clean)) return "https://" + clean;
+      return "";
+    }
+
+    // বিবরণের ভেতর থেকে প্রথম ওয়েবসাইট লিংক খুঁজে বের করে
+    function extractUrlFromText(text) {
+      const t = String(text || "");
+      const m = t.match(/https?:\/\/[^\s)"'<>]+/i);
+      return m ? m[0].replace(/[.,;।]+$/, "") : "";
+    }
+
+    // আবেদন লিংক: applyUrl -> noticeUrl -> বিবরণের লিংক
+    function getApplyUrl(job) {
+      return (
+        normalizeWebUrl(job.applyUrl) ||
+        normalizeWebUrl(job.noticeUrl) ||
+        normalizeWebUrl(extractUrlFromText(job.description)) ||
+        ""
+      );
     }
 
     function fixImg(url) {
-      if (!url) return "";
-      const clean = String(url).trim().replace(/^[(\s"']+|[\s)"']+$/g, "");
-      if (!clean || clean === "#" || clean.startsWith("data:image/svg+xml") || clean.startsWith("data:application/pdf")) {
-        return "";
-      }
-      if (/^(https?:\/\/|data:image\/)/i.test(clean)) {
-        return clean;
-      }
-      return "https://" + clean.replace(/^\/+/, "");
+      const clean = stripWrap(url);
+      if (!clean || clean === "#") return "";
+      const lower = clean.toLowerCase();
+      if (lower.startsWith("data:image/svg+xml") || lower.startsWith("data:application/pdf")) return "";
+      if (/^(https?:\/\/|data:image\/)/i.test(clean)) return clean;
+      return "";
     }
 
     function getShortCode(orgName) {
@@ -521,6 +528,55 @@
       if (match && match[1]) return match[1].trim().slice(0, 6).toUpperCase();
       return text.replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 5).toUpperCase() || "JOB";
     }
+
+    // data: URL কে নিরাপদ blob: URL এ রূপান্তর (যাতে ব্রাউজার ব্লক না করে)
+    const blobCache = {};
+    function dataUrlToBlobUrl(dataUrl, cacheKey) {
+      if (blobCache[cacheKey]) return blobCache[cacheKey];
+      try {
+        const parts = dataUrl.split(",");
+        const meta = parts[0];
+        const mime = (meta.match(/data:([^;]+)/i) || [])[1] || "application/octet-stream";
+        const isBase64 = /;base64/i.test(meta);
+        const body = parts.slice(1).join(",");
+        let bytes;
+        if (isBase64) {
+          const bin = atob(body.replace(/\s/g, ""));
+          bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } else {
+          bytes = new TextEncoder().encode(decodeURIComponent(body));
+        }
+        const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+        blobCache[cacheKey] = url;
+        return url;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    // নোটিশ (ছবি / PDF / লিংক) বের করে
+    function getNotice(job) {
+      const raw = stripWrap(job.noticeImage || job.noticeUrl || job.image || "");
+      if (!raw) return { type: "none", href: "", imgSrc: "" };
+      const lower = raw.toLowerCase();
+
+      if (lower.startsWith("data:application/pdf")) {
+        return { type: "pdf", href: dataUrlToBlobUrl(raw, job.id + "_pdf"), imgSrc: "" };
+      }
+      if (lower.startsWith("data:image/") && !lower.startsWith("data:image/svg+xml")) {
+        const blob = dataUrlToBlobUrl(raw, job.id + "_img");
+        return { type: "image", href: blob || "", imgSrc: raw };
+      }
+      const web = normalizeWebUrl(raw);
+      if (!web) return { type: "none", href: "", imgSrc: "" };
+
+      if (/\.pdf(\?|#|$)/i.test(web)) return { type: "pdf", href: web, imgSrc: "" };
+      if (/\.(png|jpe?g|gif|webp|bmp|avif)(\?|#|$)/i.test(web)) return { type: "image", href: web, imgSrc: web };
+      return { type: "link", href: web, imgSrc: "" };
+    }
+
+    /* ---------- Site config ---------- */
 
     onSnapshot(doc(db, "settings", "siteConfig"), (snap) => {
       if (!snap.exists()) return;
@@ -568,6 +624,8 @@
         bottomAd.classList.add("hidden");
       }
     });
+
+    /* ---------- Circulars ---------- */
 
     const jobsQuery = query(collection(db, "circulars"), orderBy("postedAt", "desc"));
     onSnapshot(jobsQuery, (snapshot) => {
@@ -625,44 +683,51 @@
       `;
       document.getElementById("modalDesc").textContent = description;
 
+      /* ---- অফিশিয়াল নোটিশ ---- */
+      const notice = getNotice(job);
+      const noticeBox = document.getElementById("noticeBox");
       const noticeImg = document.getElementById("modalNoticeImg");
-      const noticePdf = document.getElementById("modalNoticePdf");
+      const noticeLinkEl = document.getElementById("modalNoticeLink");
+
       noticeImg.style.display = "none";
-      noticePdf.style.display = "none";
       noticeImg.removeAttribute("src");
-      noticePdf.removeAttribute("src");
+      noticeImg.onerror = function() { this.style.display = "none"; };
 
-      const rawNotice = String(job.noticeImage || job.noticeUrl || job.applyUrl || "").trim();
-      const isPdfData = rawNotice.toLowerCase().startsWith("data:application/pdf");
-      const isPdfUrl = rawNotice.toLowerCase().includes(".pdf");
-
-      if (isPdfData) {
-        noticePdf.src = rawNotice;
-        noticePdf.style.display = "block";
-      } else if (isPdfUrl) {
-        noticePdf.src = fixExternalUrl(rawNotice);
-        noticePdf.style.display = "block";
+      if (notice.type === "none" || !notice.href && !notice.imgSrc) {
+        noticeBox.classList.add("hidden");
       } else {
-        const cleanNoticeImg = fixImg(job.noticeImage || job.image);
-        if (cleanNoticeImg) {
-          noticeImg.onerror = function() {
-            this.style.display = "none";
-          };
-          noticeImg.src = cleanNoticeImg;
+        noticeBox.classList.remove("hidden");
+
+        if (notice.type === "image" && notice.imgSrc) {
+          noticeImg.src = notice.imgSrc;
           noticeImg.style.display = "block";
+        }
+
+        if (notice.href) {
+          noticeLinkEl.href = notice.href;
+          noticeLinkEl.target = "_blank";
+          noticeLinkEl.rel = "noopener noreferrer";
+          noticeLinkEl.style.display = "inline-flex";
+          noticeLinkEl.textContent =
+            notice.type === "image" ? "🖼️ পুরো নোটিশ ছবি দেখুন" : "📄 অফিশিয়াল নোটিশ / PDF দেখুন";
+        } else {
+          noticeLinkEl.style.display = "none";
         }
       }
 
-      const noticeHref = isPdfData
-        ? "#jobModal"
-        : fixExternalUrl(job.noticeUrl || job.noticeImage || job.applyUrl);
-      const applyHref = fixExternalUrl(job.applyUrl || job.noticeUrl);
-
-      const noticeLinkEl = document.getElementById("modalNoticeLink");
+      /* ---- আবেদন বাটন (সরাসরি অফিশিয়াল ওয়েবসাইট) ---- */
+      const applyHref = getApplyUrl(job);
+      const applyBox = document.getElementById("applyBox");
       const applyBtnEl = document.getElementById("modalApplyBtn");
 
-      noticeLinkEl.href = noticeHref;
-      applyBtnEl.href = applyHref;
+      if (applyHref) {
+        applyBox.classList.remove("hidden");
+        applyBtnEl.href = applyHref;
+        applyBtnEl.target = "_blank";
+        applyBtnEl.rel = "noopener noreferrer";
+      } else {
+        applyBox.classList.add("hidden");
+      }
 
       document.getElementById("jobModal").classList.add("open");
     };
@@ -702,7 +767,7 @@
 
       const jobListEl = document.getElementById("jobList");
       if (!list.length) {
-        jobListEl.innerHTML = `<div class="empty-state">এখনো কোনো সার্কুলার পাওয়া যায়নি। Admin Panel থেকে নতুন সার্কুলার পোস্ট করুন!</div>`;
+        jobListEl.innerHTML = `<div class="empty-state">এখনো কোনো সার্কুলার পাওয়া যায়নি। Admin Panel থেকে নতুন সার্কুলার পোস্ট করুন!</div>`;
         return;
       }
 
@@ -715,7 +780,11 @@
         const deadline = cleanText(job.deadline) || "-";
         const shortCode = getShortCode(org);
         const cardImg = fixImg(job.image || job.noticeImage);
-        const cardApplyHref = fixExternalUrl(job.applyUrl || job.noticeUrl);
+        const cardApplyHref = getApplyUrl(job);
+
+        const applyBtn = cardApplyHref
+          ? `<a class="btn btn-primary" href="${cardApplyHref}" target="_blank" rel="noopener noreferrer"><strong>Apply Now</strong></a>`
+          : `<button class="btn btn-primary" onclick="openModal('${job.id}')"><strong>Apply Now</strong></button>`;
 
         return `
           <article class="job-card">
@@ -738,7 +807,7 @@
 
             <div class="job-bottom">
               <div style="font-size:13px; color:var(--muted);">
-                বিস্তারিত, অফিশিয়াল নোটিশ ও আবেদন লিংক দেখতে বিস্তারিতে যান
+                বিস্তারিত, অফিশিয়াল নোটিশ ও আবেদন লিংক দেখতে বিস্তারিতে যান
               </div>
               <div class="job-actions">
                 <button class="btn btn-outline ${isSaved ? "saved" : ""}" onclick="saveToggle('${job.id}')">
@@ -747,15 +816,15 @@
                 <button class="btn btn-outline" onclick="openModal('${job.id}')">
                   বিস্তারিত ও নোটিশ
                 </button>
-                <a class="btn btn-primary" href="${cardApplyHref}" target="_self" rel="noopener noreferrer">
-                  <strong>Apply Now</strong>
-                </a>
+                ${applyBtn}
               </div>
             </div>
           </article>
         `;
       }).join("");
     }
+
+    /* ---------- Events ---------- */
 
     document.getElementById("brandHome").addEventListener("click", (e) => {
       e.preventDefault();
