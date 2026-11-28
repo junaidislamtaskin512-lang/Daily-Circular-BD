@@ -442,12 +442,18 @@
       savedIds: JSON.parse(localStorage.getItem("dcbd_saved") || "[]")
     };
 
-    // থিম ও সেটিংস লাইভ সিঙ্ক
+    function cleanUrl(url) {
+      if (!url) return "#";
+      url = String(url).trim().replace(/^\(+|\)+$/g, "");
+      if (!url || url === "#") return "#";
+      if (url.startsWith("http://") || url.startsWith("https://")) return url;
+      return "https://" + url.replace(/^\/+/, "");
+    }
+
     onSnapshot(doc(db, "settings", "siteConfig"), (snap) => {
       if (!snap.exists()) return;
       const cfg = snap.data();
 
-      // Notice Bar
       const noticeBar = document.getElementById("noticeBar");
       if (cfg.noticeEnabled === false) {
         noticeBar.classList.add("hidden");
@@ -456,7 +462,6 @@
         if (cfg.noticeText) noticeBar.textContent = cfg.noticeText;
       }
 
-      // Theme & Colors
       const root = document.documentElement;
       if (cfg.themeMode === "dark") {
         root.style.setProperty("--bg", "#0b1120");
@@ -475,7 +480,6 @@
       if (cfg.noticeBgColor) root.style.setProperty("--notice-bg", cfg.noticeBgColor);
       if (cfg.noticeTextColor) root.style.setProperty("--notice-text", cfg.noticeTextColor);
 
-      // Ad Slots
       const topAd = document.getElementById("adSlotTop");
       if (cfg.adTopEnabled && cfg.adTopCode) {
         topAd.classList.remove("hidden");
@@ -493,7 +497,6 @@
       }
     });
 
-    // সার্কুলার লিস্ট লাইভ সিঙ্ক
     const jobsQuery = query(collection(db, "circulars"), orderBy("postedAt", "desc"));
     onSnapshot(jobsQuery, (snapshot) => {
       allJobs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -543,17 +546,18 @@
       document.getElementById("modalDesc").textContent = job.description || "";
 
       const noticeImg = document.getElementById("modalNoticeImg");
-      if (job.noticeImage) {
-        noticeImg.src = job.noticeImage;
+      const cleanNoticeImg = cleanUrl(job.noticeImage);
+      if (cleanNoticeImg !== "#") {
+        noticeImg.src = cleanNoticeImg;
         noticeImg.style.display = "block";
       } else {
         noticeImg.style.display = "none";
       }
 
       const noticeLink = document.getElementById("modalNoticeLink");
-      noticeLink.href = job.noticeUrl || job.noticeImage || "#";
+      noticeLink.href = cleanUrl(job.noticeUrl || job.noticeImage || "#");
 
-      document.getElementById("modalApplyBtn").href = job.applyUrl || "#";
+      document.getElementById("modalApplyBtn").href = cleanUrl(job.applyUrl || "#");
       document.getElementById("jobModal").classList.add("open");
     };
 
@@ -599,10 +603,12 @@
       jobListEl.innerHTML = list.map(job => {
         const isSaved = state.savedIds.includes(job.id);
         const fallbackImg = "https://via.placeholder.com/120x120/1d4ed8/ffffff?text=DCBD";
+        const cardImg = cleanUrl(job.image) !== "#" ? cleanUrl(job.image) : fallbackImg;
+        const cardApplyUrl = cleanUrl(job.applyUrl || "#");
         return `
           <article class="job-card">
             <div class="job-top">
-              <img class="org-img" src="${job.image || fallbackImg}" alt="${job.org || "Job"}" onerror="this.src='${fallbackImg}'" />
+              <img class="org-img" src="${cardImg}" alt="${job.org || "Job"}" onerror="this.src='${fallbackImg}'" />
               <div class="job-main">
                 <div class="badges">
                   ${job.pinned ? `<span class="badge badge-pin">📌 পিন করা</span>` : ""}
@@ -626,7 +632,7 @@
                 <button class="btn btn-outline" onclick="openModal('${job.id}')">
                   বিস্তারিত ও নোটিশ
                 </button>
-                <a class="btn btn-primary" href="${job.applyUrl || "#"}" target="_blank" rel="noopener noreferrer">
+                <a class="btn btn-primary" href="${cardApplyUrl}" target="_blank" rel="noopener noreferrer">
                   <strong>Apply Now</strong>
                 </a>
               </div>
