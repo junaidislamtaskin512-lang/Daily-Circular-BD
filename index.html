@@ -576,6 +576,25 @@
       return { type: "link", href: web, imgSrc: "" };
     }
 
+    // অ্যাড কোড বসায় এবং ভেতরের <script> গুলোও চালু করে
+    function setAdHtml(el, html) {
+      if (el.dataset.adHtml === html) return;
+      el.dataset.adHtml = html;
+      el.innerHTML = "";
+      const holder = document.createElement("div");
+      holder.innerHTML = html;
+      Array.from(holder.childNodes).forEach(node => {
+        if (node.nodeName === "SCRIPT") {
+          const s = document.createElement("script");
+          Array.from(node.attributes).forEach(a => s.setAttribute(a.name, a.value));
+          s.text = node.textContent;
+          el.appendChild(s);
+        } else {
+          el.appendChild(node.cloneNode(true));
+        }
+      });
+    }
+
     /* ---------- Site config ---------- */
 
     onSnapshot(doc(db, "settings", "siteConfig"), (snap) => {
@@ -611,7 +630,7 @@
       const topAd = document.getElementById("adSlotTop");
       if (cfg.adTopEnabled && cfg.adTopCode) {
         topAd.classList.remove("hidden");
-        topAd.innerHTML = cfg.adTopCode;
+        setAdHtml(topAd, cfg.adTopCode);
       } else {
         topAd.classList.add("hidden");
       }
@@ -619,7 +638,7 @@
       const bottomAd = document.getElementById("adSlotBottom");
       if (cfg.adBottomEnabled && cfg.adBottomCode) {
         bottomAd.classList.remove("hidden");
-        bottomAd.innerHTML = cfg.adBottomCode;
+        setAdHtml(bottomAd, cfg.adBottomCode);
       } else {
         bottomAd.classList.add("hidden");
       }
@@ -693,7 +712,7 @@
       noticeImg.removeAttribute("src");
       noticeImg.onerror = function() { this.style.display = "none"; };
 
-      if (notice.type === "none" || !notice.href && !notice.imgSrc) {
+      if (notice.type === "none" || (!notice.href && !notice.imgSrc)) {
         noticeBox.classList.add("hidden");
       } else {
         noticeBox.classList.remove("hidden");
